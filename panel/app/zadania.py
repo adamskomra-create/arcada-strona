@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS zadanie (
   kto       TEXT NOT NULL DEFAULT '',
   termin    TEXT NOT NULL DEFAULT '',
   status    TEXT NOT NULL DEFAULT 'do zrobienia',
+  kwota     TEXT NOT NULL DEFAULT '',
   kolejnosc INTEGER NOT NULL DEFAULT 0,
   utworzono TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -64,17 +65,42 @@ ZIARNO = [
  ('Zrobione','Rozbudowa kontaktu i dofinansowań','Kontakt 836 na 3020 znaków, dofinansowania 1583 na 6111.','ja','2026-11-27','zrobione'),
  ('Zrobione','Panel na serwerze pod /panel','Obsługa prefiksu ścieżki plus przebudowa stron przy każdej instalacji.','ja','2026-11-27','zrobione'),
  ('Zrobione','Audyt techniczny 21 stron','Zero martwych linków, zero błędów JS, zero problemów z kontrastem. Przy okazji cztery błędy naprawione.','ja','2026-11-27','zrobione'),
+
+ ('Pieniądze i etapy','Potwierdzić z Arcadą podział na etapy i terminy płatności','Podział 50/30/20 poniżej to propozycja, nie ustalenie. Kwoty wpisz w kolumnie obok - zapisują się tylko w bazie na serwerze, nie ma ich w kodzie.','Adam','2026-12-04','do zrobienia'),
+ ('Pieniądze i etapy','Etap 1 - faktura (50%)','Oddane: 21 podstron, panel redakcyjny, dział poradników, polityka prywatności, audyt techniczny.','Adam','2026-12-04','do zrobienia'),
+ ('Pieniądze i etapy','Etap 1 - wpływ płatności','Przy 14 dniach od faktury. Zmień, jeśli umówiliście inny termin.','Adam','2026-12-18','czeka'),
+ ('Pieniądze i etapy','Etap 2 - faktura (30%)','Po publikacji: przeniesienie do katalogu głównego, zdjęcie noindex, Search Console, wizytówka Google, działający formularz.','Adam','2026-12-18','czeka'),
+ ('Pieniądze i etapy','Etap 2 - wpływ płatności','Przy 14 dniach od faktury.','Adam','2027-01-04','czeka'),
+ ('Pieniądze i etapy','Etap 3 - faktura (20%)','Odbiór: obiekty fikcyjne usunięte, materiały od Arcady wprowadzone, panel i dokumentacja przekazane. Termin zależy od tego, kiedy Arcada dostarczy zdjęcia i dane.','Adam','2027-01-08','czeka'),
+ ('Pieniądze i etapy','Etap 3 - wpływ płatności','Przy 14 dniach od faktury.','Adam','2027-01-22','czeka'),
 ]
 
 
 def _db():
     d = zaloz()
     d.executescript(SCHEMA)
-    if d.execute('SELECT COUNT(*) FROM zadanie').fetchone()[0] == 0:
-        for i, (g, t, o, k, term, st) in enumerate(ZIARNO):
+    if 'kwota' not in {r[1] for r in d.execute('PRAGMA table_info(zadanie)')}:
+        d.execute("ALTER TABLE zadanie ADD COLUMN kwota TEXT NOT NULL DEFAULT ''")
+    # ile pozycji ziarna juz weszlo - dzieki temu dopisanie nowych na koncu listy
+    # trafia tez do bazy, ktora byla zasiana wczesniej, i nie wskrzesza skasowanych
+    r = d.execute("SELECT wartosc FROM ustawienie WHERE klucz='zadania_zasiew'").fetchone()
+    if r is None:
+        # baza sprzed wprowadzenia znacznika: dokladamy po tytule to, czego nie ma
+        sa = {w['tytul'] for w in d.execute('SELECT tytul FROM zadanie')}
+        brak = [(i, z) for i, z in enumerate(ZIARNO) if z[1] not in sa]
+        for i, (g, t, o, k, term, st) in brak:
             d.execute('INSERT INTO zadanie(grupa,tytul,opis,kto,termin,status,kolejnosc)'
                       ' VALUES(?,?,?,?,?,?,?)', (g, t, o, k, term, st, i))
-        log(d, 'Zasiano listę zadań')
+        if brak: log(d, f'Zasiano {len(brak)} zadań')
+    else:
+        bylo = int(r['wartosc'])
+        for i in range(bylo, len(ZIARNO)):
+            g, t, o, k, term, st = ZIARNO[i]
+            d.execute('INSERT INTO zadanie(grupa,tytul,opis,kto,termin,status,kolejnosc)'
+                      ' VALUES(?,?,?,?,?,?,?)', (g, t, o, k, term, st, i))
+        if bylo < len(ZIARNO): log(d, f'Dopisano {len(ZIARNO)-bylo} zadań z ziarna')
+    d.execute("INSERT OR REPLACE INTO ustawienie(klucz,wartosc) VALUES('zadania_zasiew',?)",
+              (str(len(ZIARNO)),))
     d.commit()
     return d
 
@@ -136,7 +162,26 @@ def wyloguj():
     return redirect('/zadania/logowanie')
 
 
-GRUPY = ['Decyzje Adama', 'Czeka na Arcadę', 'Moja robota', 'Po projekcie', 'Zrobione']
+GRUPY = ['Pieniądze i etapy', 'Decyzje Adama', 'Czeka na Arcadę', 'Moja robota',
+         'Po projekcie', 'Zrobione']
+
+
+def _kwota(t):
+    """'1 500', '1500,50', '1 500 zl' -> float albo None. Liczby trzyma baza, nie kod."""
+    if not t: return None
+    c = ''.join(ch for ch in str(t).replace(',', '.') if ch.isdigit() or ch == '.')
+    try:
+        return float(c) if c else None
+    except ValueError:
+        return None
+
+
+def _suma(w):
+    s = [k for k in (_kwota(z['kwota']) for z in w) if k is not None]
+    if not s: return ''
+    r = sum(s)
+    calosc = f'{r:,.0f}'.replace(',', ' ')
+    return f'{calosc} zł'
 
 
 def _wiersz(z, dzis):
@@ -156,6 +201,8 @@ def _wiersz(z, dzis):
  style="border-color:{kolor};color:{kolor}">{znacznik}</button>
 <div class="tr">{tytul}{opis}</div>
 <input name="kto" value="{escape(z['kto'])}" class="kto" aria-label="Kto">
+<input name="kwota" value="{escape(z['kwota'] or '')}" class="kw" placeholder="zł"
+ inputmode="decimal" aria-label="Kwota">
 <input type="date" name="termin" value="{escape(z['termin'])}" class="term"
  style="{term_styl}" aria-label="Termin">
 <select name="status" class="st" aria-label="Status">{opcje}</select>
@@ -185,8 +232,11 @@ def lista():
         if not w: continue
         ile_otw = len([z for z in w if z['status'] != 'zrobione'])
         licz = f'{ile_otw} z {len(w)} otwartych' if ile_otw else 'wszystko zrobione'
+        suma = _suma(w)
+        sum_html = (f'<span class="plakietka" style="margin-left:auto">razem {suma}</span>'
+                    if suma else '')
         sekcje += (f'<section class="karta"><div class="rzad" style="margin-bottom:10px">'
-                   f'<h2>{escape(g)}</h2><span class="plakietka">{licz}</span></div>'
+                   f'<h2>{escape(g)}</h2><span class="plakietka">{licz}</span>{sum_html}</div>'
                    + ''.join(_wiersz(z, dzis) for z in w) + '</section>')
 
     naglowek = ''
@@ -210,6 +260,7 @@ stan na {datetime.date.today().strftime('%d.%m.%Y')}</p></div>
 <div class="tr"><input name="tytul" placeholder="Co trzeba zrobić" required
  style="width:100%"></div>
 <input name="kto" value="ja" class="kto" aria-label="Kto">
+<input name="kwota" class="kw" placeholder="zł" inputmode="decimal" aria-label="Kwota">
 <input type="date" name="termin" class="term" aria-label="Termin">
 <select name="grupa" class="st" aria-label="Grupa">
 {''.join(f'<option>{g}</option>' for g in GRUPY[:-1])}</select>
@@ -219,7 +270,7 @@ stan na {datetime.date.today().strftime('%d.%m.%Y')}</p></div>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Lista zadań · Arcada</title>
 <style>{CSS}
-.zad{{display:grid;grid-template-columns:30px minmax(0,1fr) 92px 142px 128px auto auto;
+.zad{{display:grid;grid-template-columns:30px minmax(0,1fr) 84px 86px 142px 122px auto auto;
  gap:10px;align-items:center;padding:11px 0;border-top:1px solid #E4EAE6}}
 .zad:first-of-type{{border-top:0}}
 .zad.zrob{{opacity:.62}}
@@ -232,7 +283,7 @@ stan na {datetime.date.today().strftime('%d.%m.%Y')}</p></div>
 .btn.maly.zly{{background:#fff;color:#A33A2C;border:1px solid #E2C6C2}}
 .mini{{color:{MUT};font-size:12.5px}}
 @media(max-width:900px){{.zad{{grid-template-columns:30px minmax(0,1fr);row-gap:7px}}
- .zad .kto,.zad .term,.zad .st,.zad .btn{{grid-column:2}}}}
+ .zad .kto,.zad .kw,.zad .term,.zad .st,.zad .btn{{grid-column:2}}}}
 </style></head><body>
 <header class="g"><div class="w">{sygnet()}
 <strong style="font-size:15px;letter-spacing:.02em">Arcada · zadania</strong></div></header>
@@ -249,11 +300,11 @@ def nowe():
     t = request.form.get('tytul', '').strip()
     if t:
         n = d.execute('SELECT COALESCE(MAX(kolejnosc),0)+1 FROM zadanie').fetchone()[0]
-        d.execute('INSERT INTO zadanie(grupa,tytul,kto,termin,status,kolejnosc)'
-                  ' VALUES(?,?,?,?,?,?)',
+        d.execute('INSERT INTO zadanie(grupa,tytul,kto,kwota,termin,status,kolejnosc)'
+                  ' VALUES(?,?,?,?,?,?,?)',
                   (request.form.get('grupa', 'Moja robota'), t,
-                   request.form.get('kto', ''), request.form.get('termin', ''),
-                   'do zrobienia', n))
+                   request.form.get('kto', ''), request.form.get('kwota', '').strip(),
+                   request.form.get('termin', ''), 'do zrobienia', n))
         d.commit()
     return redirect('/zadania')
 
@@ -265,8 +316,9 @@ def zapisz(zid):
     d = _db()
     st = request.form.get('status', 'do zrobienia')
     if st not in dict(STATUSY): st = 'do zrobienia'
-    d.execute('UPDATE zadanie SET kto=?, termin=?, status=? WHERE id=?',
-              (request.form.get('kto', ''), request.form.get('termin', ''), st, zid))
+    d.execute('UPDATE zadanie SET kto=?, kwota=?, termin=?, status=? WHERE id=?',
+              (request.form.get('kto', ''), request.form.get('kwota', '').strip(),
+               request.form.get('termin', ''), st, zid))
     d.commit()
     return redirect('/zadania')
 
