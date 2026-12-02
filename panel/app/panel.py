@@ -535,6 +535,10 @@ def generuj():
 def zdrowie():
     return {'ok': True}
 
+# prywatna lista zadan - osobne logowanie, bez linku z panelu
+from zadania import bp as bp_zadania
+app.register_blueprint(bp_zadania)
+
 if __name__ == '__main__':
     zaloz()
     app.run(host='0.0.0.0', port=int(os.environ.get('PORT', 8080)), debug=False)
