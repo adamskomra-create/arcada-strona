@@ -5,14 +5,17 @@ from b import ZIE, ZIED, KREM, INK, MUT, LIN, SZA
 
 # rola w bazie -> etykieta filtra, proporcja kafelka
 ROLE = [
-    ('przed',    'Przed remontem', '4 / 3'),
-    ('po',       'Po remoncie',    '4 / 3'),
-    ('detal',    'Detale',         '4 / 5'),
-    ('rysunek',  'Rysunki',        '4 / 3'),
-    ('dokument', 'Dokumenty',      '4 / 3'),
+    ('przed',    'Przed remontem'),
+    ('po',       'Po remoncie'),
+    ('detal',    'Detale'),
+    ('rysunek',  'Rysunki'),
+    ('dokument', 'Dokumenty'),
 ]
-PROP = {k: p for k, _, p in ROLE}
-NAZWY = {k: n for k, n, _ in ROLE}
+# Jedna proporcja dla wszystkich kafelkow - siatka ma rowny rytm, mimo ze
+# zdjecia z budowy sa poziome, a detale pionowe. Punkt kadru ustawia panel.
+PROPORCJA = '4 / 3'
+PROP = {k: PROPORCJA for k, _ in ROLE}
+NAZWY = {k: n for k, n in ROLE}
 
 
 def css():
@@ -32,8 +35,13 @@ def css():
 .gal-k:hover{{border-color:{ZIE};transform:translateY(-2px)}}
 .gal-k>span{{display:block;overflow:hidden;background:{SZA}}}
 .gal-k img{{width:100%;height:100%;object-fit:cover;display:block}}
+.gal-k[data-rola="rysunek"] img,.gal-k[data-rola="dokument"] img{{object-fit:contain;
+ background:#fff;padding:8px}}
 .gal-k figcaption{{display:block;padding:11px 14px 13px;font-size:13.5px;color:{MUT};
- line-height:1.4;background:#fff;font-family:inherit;letter-spacing:normal;text-transform:none}}
+ line-height:1.4;background:#fff;font-family:inherit;letter-spacing:normal;text-transform:none;
+ min-height:74px}}
+.gal-k figcaption .txt{{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+ overflow:hidden}}
 .gal-k .rola{{display:block;font-size:11px;letter-spacing:.09em;text-transform:uppercase;
  color:{ZIE};margin-bottom:4px}}
 .gal-pusto{{color:{MUT};font-size:15px;margin:0}}
@@ -145,7 +153,7 @@ def sekcja(obiekt, tytul='Zdjęcia, rysunki i dokumenty', osadzona=True,
     z = [x for x in obiekt.get('zdjecia', []) if x['rola'] in PROP]
     if len(z) < 2:
         return '', ''
-    z = sorted(z, key=lambda x: ([k for k, _, _ in ROLE].index(x['rola']),
+    z = sorted(z, key=lambda x: ([k for k, _ in ROLE].index(x['rola']),
                                  x.get('kolejnosc', 0), x['id']))
     ile = {}
     for x in z:
@@ -153,7 +161,7 @@ def sekcja(obiekt, tytul='Zdjęcia, rysunki i dokumenty', osadzona=True,
 
     f = [f'<button type="button" data-rola="*" aria-pressed="true">Wszystko'
          f'<i>{len(z)}</i></button>']
-    for k, n, _ in ROLE:
+    for k, n in ROLE:
         if ile.get(k):
             f.append(f'<button type="button" data-rola="{k}" aria-pressed="false">{n}'
                      f'<i>{ile[k]}</i></button>')
@@ -168,7 +176,7 @@ def sekcja(obiekt, tytul='Zdjęcia, rysunki i dokumenty', osadzona=True,
                   f'<img src="img/{x["plik"]}" alt="{x["alt"]}" loading="lazy" '
                   f'style="object-position:{x["kadr"]}"></span>'
                   f'<figcaption><span class="rola">{NAZWY.get(x["rola"], "")}</span>'
-                  f'{podpis}</figcaption></figure>')
+                  f'<span class="txt">{podpis}</span></figcaption></figure>')
 
     lb = ('<div class="gal-lb" role="dialog" aria-modal="true" aria-label="Powiększone zdjęcie">'
           '<button type="button" class="zam" aria-label="Zamknij">&#10005;</button>'
