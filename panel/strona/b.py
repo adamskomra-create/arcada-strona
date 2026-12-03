@@ -18,6 +18,7 @@ def face(fam,pkg,w):
 F=''.join([face('AR','archivo',w) for w in (400,500,700)]+[face('PM','ibm-plex-mono',w) for w in (400,500)])
 
 STRONY=[('Start','index.html'),('Realizacje','realizacje.html'),('Usługi','uslugi.html'),
+        ('Jak pracujemy','proces.html'),
         ('Dofinansowania','dofinansowania.html'),('Poradnik','poradnik.html'),
         ('Architekci','zespol.html'),('Kontakt','kontakt.html')]
 

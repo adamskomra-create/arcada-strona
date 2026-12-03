@@ -171,12 +171,17 @@ ETAPY_Z_BAZY = None   # ustawiane przez gen.py; None = awaryjna lista z dane.KRO
 
 
 def _kroki():
-    import proces_dyn as _pd
+    """Zajawka procesu. Pelna mapa zyje na proces.html, zeby nie dublowac tresci."""
+    import proces as _p
+    kafle = _p.mapka(ETAPY_Z_BAZY, ikona)
+    if not kafle:
+        return ''
     return (f'<section class="szara"><div class="w"><div class="nag"><span class="m">Jak pracujemy</span>'
-            f'<h2>Przebieg remontu zabytku krok po kroku</h2>'
-            f'<p class="lead">Osiem etapów. Kliknijcie dowolny, żeby zobaczyć, co się na nim dzieje '
-            f'i co w tym czasie robicie Wy.</p></div>'
-            f'{_pd.mapa(ETAPY_Z_BAZY, ikona)}</div></section>')
+            f'<h2>Od zgłoszenia do rozliczonej dotacji</h2>'
+            f'<p class="lead">Osiem etapów, zawsze w tej samej kolejności. Przy każdym wiecie, '
+            f'ile trwa i co w tym czasie robicie Wy.</p></div>{kafle}'
+            f'<p style="margin-top:30px"><a class="btn" href="proces.html">'
+            f'Zobaczcie, jak pracujemy</a></p></div></section>')
 
 
 def _cta():

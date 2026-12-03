@@ -105,7 +105,7 @@ f'''<section><div class="w">
 <div class="boks"><div style="aspect-ratio:4/3"><img src="img/ilustracja-skaner-laserowy-na-statywie-1024.webp" alt="Skaner laserowy na statywie" loading="lazy" style="object-fit:contain"></div><p class="m" style="margin-top:12px">Skaner · wnętrza, krypty, sklepienia</p></div></div>
 </div></section>
 
-''' + _sekcja_uslug(w) + _proces_sekcja() + _sekcja_pytan() + f'''
+''' + _sekcja_uslug(w) + _proces_zajawka() + _sekcja_pytan() + f'''
 
 <section><div class="w">
 <div class="nag"><span class="m">Poradnik</span><h2>Zanim ruszy remont</h2></div>
@@ -213,15 +213,48 @@ f'''<section><div class="w">
 </div></section>''')
 
 # ---------------- USLUGI ----------------
-def _proces_sekcja():
-    """Mapa procesu z panelu. Osobny modul, bo korzystaja z niej takze warianty."""
+def _proces_zajawka():
+    """Skrot procesu na innych podstronach - pelna mapa zyje na proces.html,
+    zeby ta sama tresc nie powtarzala sie pod trzema adresami."""
+    import proces as _p
+    from uslugi_w import ikona as _ik
+    kafle=_p.mapka(ETAPY_Z_BAZY,_ik)
+    if not kafle: return ''
+    return (f'<section class="szara"><div class="w"><div class="nag"><span class="m">Jak pracujemy</span>'
+            f'<h2>Od zgłoszenia do rozliczonej dotacji</h2>'
+            f'<p class="lead">Osiem etapów, zawsze w tej samej kolejności. Przy każdym wiecie, '
+            f'ile trwa i co w tym czasie robicie Wy.</p></div>{kafle}'
+            f'<p style="margin-top:30px"><a class="btn" href="proces.html">'
+            f'Zobaczcie, jak pracujemy</a></p></div></section>')
+
+def p_proces():
+    """Osobna podstrona z pelna, interaktywna mapa procesu."""
     import proces_dyn as _pd
     from uslugi_w import ikona as _ik
-    return (f'<section class="szara"><div class="w"><div class="nag"><span class="m">Jak pracujemy</span>'
-            f'<h2>Przebieg remontu zabytku krok po kroku</h2>'
-            f'<p class="lead">Osiem etapów. Kliknijcie dowolny, żeby zobaczyć, co się na nim dzieje '
-            f'i co w tym czasie robicie Wy.</p></div>'
-            f'{_pd.mapa(ETAPY_Z_BAZY, _ik)}</div></section>')
+    return (blok('Jak pracujemy','Remont zabytku krok po kroku',
+                 'Osiem etapów od pierwszego maila do rozliczonej dotacji. Przy każdym piszemy, '
+                 'co robimy my, co robicie Wy i ile to trwa.',cta=False,maly=True),
+f'''<section><div class="w">
+<div class="nag" style="margin-bottom:10px"><h2>Cała droga na jednym ekranie</h2>
+<p class="lead">Kliknijcie dowolny etap, żeby zobaczyć, co się na nim dzieje. '''
+f'''Kolejność nie jest dowolna: wyceny nie da się zrobić rzetelnie przed pomiarem, a wniosku '''
+f'''o dotację nie da się złożyć przed dokumentacją.</p></div>'''
+f'{_pd.mapa(ETAPY_Z_BAZY, _ik)}'
+'''</div></section>
+
+<section class="szara"><div class="w">
+<div class="nag"><h2>Możecie wejść na dowolnym etapie</h2>
+<p class="lead">Nie trzeba oddawać nam całości. Czasem mamy tylko zrobić pomiar, czasem tylko
+dokumentację do wniosku, a czasem wchodzimy jako wykonawca do gotowego projektu.</p></div>
+<p style="margin-top:28px"><a class="inl" href="uslugi.html">Pełny zakres usług</a></p>
+</div></section>
+
+<section><div class="w" style="text-align:center">
+<h2 style="max-width:18em;margin:0 auto">Nie wiecie, na którym etapie jesteście?</h2>
+<p class="lead" style="max-width:42em;margin:14px auto 0">Napiszcie, co to za budynek i co chcecie
+zrobić. Odpowiadamy w ciągu dwóch dni roboczych, a pierwsza rozmowa nic nie kosztuje.</p>
+<p style="margin-top:28px"><a class="btn" href="kontakt.html">Opiszcie obiekt</a></p>
+</div></section>''')
 
 
 def p_uslugi():
@@ -243,7 +276,7 @@ f'''<section><div class="w"><div class="nag" style="margin-bottom:24px"><h2>Zakr
 <a class="inl" href="poradnik-pozwolenie-konserwatorskie.html">tekście o pozwoleniu konserwatorskim</a> i w
 <a class="inl" href="poradnik-material-w-zabytku.html">tekście o doborze materiałów</a>.</p>
 <p style="margin-top:28px"><a class="btn" href="kontakt.html">Opiszcie obiekt</a></p></div></section>'''
-+_proces_sekcja()
++_proces_zajawka()
 +'<section><div class="w"><div class="nag"><span class="m">Pytania</span>'
  '<h2>O co pytacie najczęściej</h2></div><div style="margin-top:30px;max-width:62em">'
 +''.join(f'<details><summary>{q}</summary><p>{o}</p></details>' for q,o in USL_FAQ)
@@ -602,6 +635,7 @@ def zbuduj_pliki(out=None):
   os.makedirs(out,exist_ok=True)
   PG=[('index.html','Remonty zabytków w całej Polsce · Arcada Concept','Remontujemy tylko zabytki. Pomiar, dokumentacja, pozwolenia konserwatorskie, dofinansowania i roboty budowlane. Cała Polska.',p_start),
       ('realizacje.html','Realizacje - remonty zabytków · Arcada Concept','Portfolio: kaplica cmentarna z kryptą w Kościelcu, zakres prac, inwestor, wartość kontraktu i poświadczenie odbioru.',p_realizacje),
+      ('proces.html','Remont zabytku krok po kroku - jak pracujemy · Arcada Concept','Osiem etapów od zgłoszenia do rozliczonej dotacji: wizja lokalna, pomiar, wycena, pozwolenie konserwatorskie, dotacje, roboty i odbiór.',p_proces),
       ('uslugi.html','Remont zabytków: ekspertyza, pozwolenia, roboty · Arcada','Ekspertyza przed zakupem zabytku, inwentaryzacja 3D, pozwolenie konserwatorskie, wnioski o dotacje, projekt i wykonawstwo. Remont zabytków w całej Polsce.',p_uslugi),
       ('dofinansowania.html','Dofinansowania na remont zabytku · Arcada Concept','Program ministra, dotacja wojewódzkiego konserwatora, środki gminy. Co robimy my, czego potrzebujemy od Was.',p_dot),
       ('zespol.html','Architekci konserwatorscy · Arcada Concept','Dwóch architektów, obaj współwłaściciele. Projekt prowadzi osoba, z którą rozmawiacie - nie przekazujemy sprawy dalej. Remonty zabytków w całej Polsce.',p_zespol),
