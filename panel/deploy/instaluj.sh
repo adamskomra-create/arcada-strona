@@ -8,6 +8,19 @@ ok(){ printf '\033[32m✓\033[0m %s\n' "$*"; }
 die(){ printf '\033[31m✗ %s\033[0m\n' "$*"; exit 1; }
 
 [ -d "$APP/panel" ] || die "Nie widzę $APP/panel - najpierw musi zadziałać arcada-sync"
+
+# Najpierw najswiezszy kod, potem budowa. Bez tego mozna trafic w okno miedzy
+# commitem a cronem arcada-sync i zbudowac obraz ze starego zrodla.
+if [ -d "$APP/.git" ]; then
+  if git -C "$APP" fetch -q origin main 2>/dev/null; then
+    PRZED=$(git -C "$APP" rev-parse --short HEAD)
+    git -C "$APP" reset --hard origin/main -q
+    PO=$(git -C "$APP" rev-parse --short HEAD)
+    if [ "$PRZED" = "$PO" ]; then ok "Kod aktualny: $PO"; else ok "Kod zaktualizowany: $PRZED -> $PO"; fi
+  else
+    printf '\033[33m!\033[0m %s\n' "Nie udalo sie pobrac z GitHuba - buduje z tego, co jest na dysku"
+  fi
+fi
 mkdir -p "$DANE/zdjecia" "$WWW/strona"
 
 CADDY=$(docker ps --filter publish=443 --format '{{.Names}}' | grep -E 'caddy' | head -1 || true)
@@ -80,6 +93,8 @@ blok='''	handle /panel* {
 t=re.sub(r'(arcadaconcept\.pl \{\n)', r'\1'+blok, t, count=1)
 open(p,'w').write(t)
 PY
+  grep -q "handle /panel" "$SRC" \
+    || die "Nie znalazłem bloku arcadaconcept.pl w Caddyfile - wpis panelu NIE został dodany. Kopia: $SRC.bak-panel-*"
   docker exec "$CADDY" caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 \
     || die "Caddy nie przyjął konfiguracji - przywróć kopię $SRC.bak-panel-*"
   docker exec "$CADDY" caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 || docker restart "$CADDY" >/dev/null
