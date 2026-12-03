@@ -72,7 +72,7 @@ tr.demo td:first-child{{box-shadow:inset 3px 0 0 {OSTRZ}}}
 
 def strona(tytul, tresc, akt='', demo=0, flash=None, demo_szczegoly=None):
     nav=''.join(f'<a href="{h}" class="{"akt" if h==akt else ""}">{n}</a>'
-                for n,h in [('Realizacje','/'),('Zespół','/zespol'),('Ustawienia','/ustawienia')])
+                for n,h in [('Realizacje','/'),('Proces','/proces'),('Zespół','/zespol'),('Ustawienia','/ustawienia')])
     pasek_demo=''
     if demo:
         d = demo_szczegoly or {}

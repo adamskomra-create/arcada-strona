@@ -76,6 +76,19 @@ CREATE TABLE IF NOT EXISTS osoba (
   demo        INTEGER NOT NULL DEFAULT 0
 );
 
+CREATE TABLE IF NOT EXISTS etap (
+  id          INTEGER PRIMARY KEY,
+  tytul       TEXT NOT NULL,
+  podtytul    TEXT NOT NULL DEFAULT '',
+  opis        TEXT NOT NULL DEFAULT '',
+  ikona       TEXT NOT NULL DEFAULT 'dom',
+  faza        TEXT NOT NULL DEFAULT 'przygotowanie',  -- 'przygotowanie' | 'realizacja'
+  kto         TEXT NOT NULL DEFAULT '',               -- co na tym etapie robi klient
+  czas        TEXT NOT NULL DEFAULT '',               -- orientacyjny czas trwania
+  kolejnosc   INTEGER NOT NULL DEFAULT 0,
+  widoczny    INTEGER NOT NULL DEFAULT 1
+);
+
 CREATE TABLE IF NOT EXISTS ustawienie (
   klucz       TEXT PRIMARY KEY,
   wartosc     TEXT NOT NULL DEFAULT ''
@@ -106,7 +119,45 @@ def zaloz():
     if 'nadzor' not in kol:
         db.execute("ALTER TABLE realizacja ADD COLUMN nadzor TEXT NOT NULL DEFAULT ''")
     db.commit()
+    zasiej_etapy(db)
     return db
+
+ETAPY_START = [
+ ('Zgłoszenie', 'Opisujecie obiekt', 'Mail albo telefon z kilkoma zdaniami o budynku i o tym, co chcecie zrobić. '
+  'Odpowiadamy w ciągu dwóch dni roboczych. Pierwsza rozmowa nic nie kosztuje.',
+  'teczka', 'przygotowanie', 'Opis obiektu i zdjęcia telefonem, jeśli są', 'do 2 dni roboczych'),
+ ('Wizja lokalna', 'Przyjeżdżamy i oglądamy', 'Oglądamy budynek, sprawdzamy decyzję o wpisie do rejestru i ustalamy, '
+  'co jest objęte ochroną. Rozmawiamy o tym, co chcecie osiągnąć i co jest wykonalne.',
+  'lupa', 'przygotowanie', 'Udostępnienie obiektu i dokumentów, które macie', ''),
+ ('Inwentaryzacja i pomiar', 'Dron i skaner', 'Dron na zewnątrz, skaner laserowy w środku. Z pomiaru powstaje model '
+  'całego obiektu - podkład pod projekt i pod kosztorys. Każdy wymiar zmierzony, żaden zgadnięty.',
+  'pomiar', 'przygotowanie', 'Nic. Pracujemy na obiekcie', ''),
+ ('Wycena i harmonogram', 'Kosztorys z pomiaru', 'Dopiero teraz da się policzyć remont rzetelnie, bo znamy kubaturę, '
+  'stan murów i zakres ochrony. Dostajecie kosztorys i harmonogram, a nie widełki przez telefon.',
+  'moneta', 'przygotowanie', 'Decyzja, czy wchodzimy w całość, czy w wybrany etap', ''),
+ ('Dokumentacja i pozwolenie', 'Projekt i wniosek do konserwatora', 'Projekt budowlany i wykonawczy z rysunkami detali, '
+  'wniosek do wojewódzkiego konserwatora, korespondencja z urzędem. Prowadzimy to za Was.',
+  'rysunek', 'realizacja', 'Podpisy na pełnomocnictwie i wniosku', 'konserwator ma 30 dni na uzgodnienie'),
+ ('Finansowanie', 'Wniosek o dotację', 'Sprawdzamy wszystkie ścieżki: program ministra, dotację wojewódzkiego '
+  'konserwatora, programy gminne. Przygotowujemy dokumentację do wniosku i pilnujemy terminu naboru.',
+  'pieczec', 'realizacja', 'Decyzja, o które programy wnioskujemy', 'terminy zależą od naboru'),
+ ('Roboty budowlane', 'Budowa z nadzorem', 'Mury, elewacje, tynki renowacyjne, stolarka, kamień, żeliwo i mosiądz. '
+  'Jedna osoba prowadzi harmonogram, ekipy, odbiory i kontakt z urzędem.',
+  'mur', 'realizacja', 'Jeden telefon do kierownika, zamiast pięciu do podwykonawców', ''),
+ ('Odbiór i rozliczenie', 'Komplet dokumentów', 'Odbiór końcowy z konserwatorem i komplet dokumentów do rozliczenia '
+  'dotacji. Nadzór autorski prowadzimy do samego końca, nie do podpisania projektu.',
+  'oko', 'realizacja', 'Odbiór obiektu', ''),
+]
+
+def zasiej_etapy(db):
+    """Osiem etapow procesu - tylko gdy tabela jest pusta. Potem rzadzi panel."""
+    if db.execute('SELECT COUNT(*) FROM etap').fetchone()[0]:
+        return 0
+    for i, (t, p, o, ik, f, kto, cz) in enumerate(ETAPY_START):
+        db.execute('INSERT INTO etap(tytul,podtytul,opis,ikona,faza,kto,czas,kolejnosc) '
+                   'VALUES(?,?,?,?,?,?,?,?)', (t, p, o, ik, f, kto, cz, i))
+    db.commit()
+    return len(ETAPY_START)
 
 def log(db, co):
     db.execute('INSERT INTO dziennik(co) VALUES(?)', (co,))

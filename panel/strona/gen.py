@@ -99,6 +99,7 @@ f'''<section><div class="w">
 
 # ---------------- PORTFOLIO ----------------
 OBIEKTY_Z_BAZY=None   # ustawiane przez budowa.py; None = stara, wpisana na sztywno zawartosc
+ETAPY_Z_BAZY=None     # ustawiane przez budowa.py; None = awaryjna lista z dane.KROKI
 
 def p_realizacje():
     if OBIEKTY_Z_BAZY is not None:
@@ -183,6 +184,15 @@ f'''<section><div class="w">
 </div></section>''')
 
 # ---------------- USLUGI ----------------
+def _proces_sekcja():
+    """Mapa procesu z panelu. Osobny modul, bo korzystaja z niej takze warianty."""
+    import proces as _p
+    from uslugi_w import ikona as _ik
+    return (f'<section class="szara"><div class="w"><div class="nag"><span class="m">Jak pracujemy</span>'
+            f'<h2>Przebieg remontu zabytku krok po kroku</h2></div>'
+            f'<ol class="proc">{_p.sekcja(ETAPY_Z_BAZY, _ik)}</ol></div></section>')
+
+
 def p_uslugi():
     gr=''
     for g,items in USL:
@@ -201,13 +211,8 @@ f'''<section><div class="w"><div class="nag" style="margin-bottom:24px"><h2>Zakr
 <p class="cicha" style="margin-top:34px;max-width:62ch">Jak wyglądają poszczególne etapy od strony formalnej, opisaliśmy w
 <a class="inl" href="poradnik-pozwolenie-konserwatorskie.html">tekście o pozwoleniu konserwatorskim</a> i w
 <a class="inl" href="poradnik-material-w-zabytku.html">tekście o doborze materiałów</a>.</p>
-<p style="margin-top:28px"><a class="btn" href="kontakt.html">Opiszcie obiekt</a></p></div></section>
-
-<section class="szara"><div class="w">
-<div class="nag"><span class="m">Jak pracujemy</span><h2>Pięć kroków, zawsze w tej samej kolejności</h2></div>
-<ol style="margin-top:34px;max-width:52em">'''
-+''.join(f'<li style="display:grid;grid-template-columns:46px 1fr;gap:20px;border-top:1px solid {LIN};padding:22px 0"><span class="m">{i+1:02d}</span><div><h3>{t}</h3><p class="cicha" style="margin-top:5px">{d}</p></div></li>' for i,(t,d) in enumerate(KROKI))
-+'</ol></div></section>'
+<p style="margin-top:28px"><a class="btn" href="kontakt.html">Opiszcie obiekt</a></p></div></section>'''
++_proces_sekcja()
 +'<section><div class="w"><div class="nag"><span class="m">Pytania</span>'
  '<h2>O co pytacie najczęściej</h2></div><div style="margin-top:30px;max-width:62em">'
 +''.join(f'<details><summary>{q}</summary><p>{o}</p></details>' for q,o in USL_FAQ)

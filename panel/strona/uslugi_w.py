@@ -73,7 +73,8 @@ def pasek(akt):
 
 
 def css():
-    return f"""<style>
+    import proces as _p
+    return f"""<style>{_p.css()}
 .wyb{{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;
  display:flex;gap:4px;background:{ZIED};padding:5px;border-radius:999px;
  box-shadow:0 8px 28px rgba(0,0,0,.22)}}
@@ -166,15 +167,15 @@ el.forEach((e,i)=>{e.style.transitionDelay=(i%4)*60+'ms';o.observe(e);});})();
 </script>"""
 
 
+ETAPY_Z_BAZY = None   # ustawiane przez gen.py; None = awaryjna lista z dane.KROKI
+
+
 def _kroki():
-    poz = ''.join(
-        f'<li class="wej" style="display:grid;grid-template-columns:46px 1fr;gap:20px;'
-        f'border-top:1px solid {LIN};padding:22px 0"><span class="m">{i+1:02d}</span>'
-        f'<div><h3>{t}</h3><p class="cicha" style="margin-top:5px">{d}</p></div></li>'
-        for i, (t, d) in enumerate(KROKI))
+    import proces as _p
+    tresc = _p.sekcja(ETAPY_Z_BAZY, ikona)
     return (f'<section class="szara"><div class="w"><div class="nag"><span class="m">Jak pracujemy</span>'
-            f'<h2>Pięć kroków, zawsze w tej samej kolejności</h2></div>'
-            f'<ol style="margin-top:34px;max-width:52em">{poz}</ol></div></section>')
+            f'<h2>Przebieg remontu zabytku krok po kroku</h2></div>'
+            f'<ol class="proc">{tresc}</ol></div></section>')
 
 
 def _cta():

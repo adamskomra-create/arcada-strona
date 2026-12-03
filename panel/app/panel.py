@@ -491,6 +491,121 @@ def osoba(oid):
              + '</div><p><button class="btn">Zapisz</button></p></form>')
     return strona(o['imie'], tresc, '/zespol', ile_demo(d)['razem'], None, ile_demo(d))
 
+# ---------------- proces ----------------
+# Nazwy ikon musza istniec w strona/uslugi_w.py (slownik IKONY).
+IKONY_DOST = [('teczka','Teczka'),('lupa','Lupa'),('pomiar','Pomiar'),('moneta','Moneta'),
+              ('rysunek','Rysunek'),('pieczec','Pieczęć'),('mur','Mur'),('oko','Oko'),
+              ('klucz','Klucz'),('dom','Dom'),('zegar','Zegar')]
+FAZY = [('przygotowanie','Przed umową'),('realizacja','Po umowie')]
+
+def _etapy(d):
+    return d.execute('SELECT * FROM etap ORDER BY kolejnosc, id').fetchall()
+
+@app.route('/proces')
+@zalogowany
+def proces():
+    d = zaloz()
+    et = _etapy(d)
+    naz_f = dict(FAZY)
+    w = ''
+    poprz = None
+    for i, e in enumerate(et):
+        if e['faza'] != poprz:
+            w += (f'<tr><td colspan="3" style="padding-top:18px"><span class="plakietka">'
+                  f'{escape(naz_f.get(e["faza"], e["faza"]))}</span></td></tr>')
+            poprz = e['faza']
+        ukr = '' if e['widoczny'] else '<span class="plakietka">ukryty</span>'
+        w += (f'<tr><td style="width:42px" class="cichy">{i+1:02d}</td>'
+              f'<td><strong>{escape(e["tytul"])}</strong> {ukr}'
+              f'<div class="cichy">{escape(e["podtytul"])}</div></td>'
+              f'<td style="text-align:right;white-space:nowrap">'
+              f'<form method="post" action="/etap/{e["id"]}/przesun" style="display:inline">'
+              f'<button class="btn b2 maly" name="kier" value="gora" title="W górę">&uarr;</button> '
+              f'<button class="btn b2 maly" name="kier" value="dol" title="W dół">&darr;</button></form> '
+              f'<a class="btn b2 maly" href="/etap/{e["id"]}">Edytuj</a></td></tr>')
+    tresc = ('<div class="rzad" style="margin-bottom:6px"><h1>Proces</h1>'
+             '<form method="post" action="/proces/nowy" class="rozc">'
+             '<button class="btn">Dodaj etap</button></form></div>'
+             '<p class="lead">Mapa współpracy od zgłoszenia do odbioru. Pokazuje się na podstronie Usługi. '
+             'Kolejność ustalasz strzałkami, etap ukryty zostaje w bazie, ale nie trafia na stronę. '
+             'Po zmianach przebuduj stronę.</p>'
+             f'<div class="karta" style="margin-top:18px"><table><tbody>{w}</tbody></table></div>')
+    return strona('Proces', tresc, '/proces', ile_demo(d)['razem'], session.pop('flash', None), ile_demo(d))
+
+@app.route('/proces/nowy', methods=['POST'])
+@zalogowany
+def etap_nowy():
+    d = zaloz()
+    ost = d.execute('SELECT COALESCE(MAX(kolejnosc),-1) FROM etap').fetchone()[0]
+    c = d.execute("INSERT INTO etap(tytul,faza,kolejnosc,widoczny) VALUES('Nowy etap','realizacja',?,0)",
+                  (ost + 1,))
+    d.commit()
+    return redirect(f'/etap/{c.lastrowid}')
+
+@app.route('/etap/<int:eid>', methods=['GET','POST'])
+@zalogowany
+def etap(eid):
+    d = zaloz()
+    e = d.execute('SELECT * FROM etap WHERE id=?', (eid,)).fetchone()
+    if not e: abort(404)
+    if request.method == 'POST':
+        f = request.form
+        d.execute('UPDATE etap SET tytul=?,podtytul=?,opis=?,ikona=?,faza=?,kto=?,czas=?,widoczny=? WHERE id=?',
+                  (f.get('tytul','').strip() or 'Bez nazwy', f.get('podtytul','').strip(),
+                   f.get('opis','').strip(), f.get('ikona','dom'), f.get('faza','realizacja'),
+                   f.get('kto','').strip(), f.get('czas','').strip(),
+                   1 if f.get('widoczny') else 0, eid))
+        log(d, f'Zmieniono etap procesu: {f.get("tytul","")[:60]}'); d.commit()
+        session['flash'] = 'Zapisane. Pamiętaj o przebudowaniu strony.'
+        return redirect('/proces')
+    zazn = ('checked' if e['widoczny'] else '')
+    tresc = (f'<div class="rzad" style="margin-bottom:18px"><h1>{escape(e["tytul"])}</h1>'
+             f'<a class="btn b2 rozc" href="/proces">Wróć</a></div><form method="post"><div class="karta">'
+             + '<div class="pola2">' + pole('tytul','Nazwa etapu', e['tytul'])
+             + pole('podtytul','Podtytuł', e['podtytul'],
+                    pod='Kilka słów pod nazwą, na mapie procesu') + '</div>'
+             + pole('opis','Opis', e['opis'], wiersze=4,
+                    pod='Dwa, trzy zdania. To widzi klient po rozwinięciu etapu.')
+             + '<div class="pola2">'
+             + pole('ikona','Ikona', e['ikona'], opcje=IKONY_DOST)
+             + pole('faza','Faza', e['faza'], opcje=FAZY) + '</div>'
+             + '<div class="pola2">'
+             + pole('kto','Co robi klient', e['kto'], pod='Jedno zdanie. Zostaw puste, jeśli nic.')
+             + pole('czas','Orientacyjny czas', e['czas'],
+                    pod='Tylko jeśli masz pewną liczbę. Nie zgaduj.') + '</div>'
+             + f'<p style="margin-top:12px"><label><input type="checkbox" name="widoczny" {zazn}> '
+               'Pokazuj na stronie</label></p>'
+             + '</div><p><button class="btn">Zapisz</button> '
+             + f'<button class="btn b2" formaction="/etap/{eid}/usun" '
+               'onclick="return confirm(\'Usunąć ten etap?\')">Usuń etap</button></p></form>')
+    return strona(e['tytul'], tresc, '/proces', ile_demo(d)['razem'], None, ile_demo(d))
+
+@app.route('/etap/<int:eid>/usun', methods=['POST'])
+@zalogowany
+def etap_usun(eid):
+    d = zaloz()
+    e = d.execute('SELECT tytul FROM etap WHERE id=?', (eid,)).fetchone()
+    if e:
+        d.execute('DELETE FROM etap WHERE id=?', (eid,))
+        log(d, f'Usunieto etap procesu: {e["tytul"][:60]}'); d.commit()
+        session['flash'] = 'Etap usunięty. Pamiętaj o przebudowaniu strony.'
+    return redirect('/proces')
+
+@app.route('/etap/<int:eid>/przesun', methods=['POST'])
+@zalogowany
+def etap_przesun(eid):
+    d = zaloz()
+    et = list(_etapy(d))
+    poz = next((i for i, x in enumerate(et) if x['id'] == eid), None)
+    if poz is None: abort(404)
+    cel = poz - 1 if request.form.get('kier') == 'gora' else poz + 1
+    if 0 <= cel < len(et):
+        et[poz], et[cel] = et[cel], et[poz]
+        for i, x in enumerate(et):
+            d.execute('UPDATE etap SET kolejnosc=? WHERE id=?', (i, x['id']))
+        d.commit()
+    return redirect('/proces')
+
 # ---------------- ustawienia ----------------
 @app.route('/ustawienia', methods=['GET','POST'])
 @zalogowany

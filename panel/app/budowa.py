@@ -25,6 +25,14 @@ def _obiekty(db, z_demo):
         out.append(o)
     return out
 
+def _etapy(db):
+    """Etapy procesu z panelu. Ukryte odpadaja juz tutaj."""
+    try:
+        return [dict(x) for x in db.execute(
+            'SELECT * FROM etap WHERE widoczny=1 ORDER BY kolejnosc, id').fetchall()]
+    except Exception:
+        return None
+
 def _kopiuj_zdjecia(out):
     """Zdjęcia z panelu lądują w img/ obok tych wbudowanych."""
     cel = os.path.join(out, 'img')
@@ -40,10 +48,17 @@ def _kopiuj_zdjecia(out):
 def _jedno(db, katalog, z_demo):
     if STRONA not in sys.path:
         sys.path.insert(0, STRONA)
-    for m in ('gen', 'b', 'mapa', 'dane'):
+    for m in ('gen', 'b', 'mapa', 'dane', 'proces', 'uslugi_w', 'poradnik', 'uklady', 'wybor'):
         sys.modules.pop(m, None)
     import gen
     gen.OBIEKTY_Z_BAZY = _obiekty(db, z_demo)
+    et = _etapy(db)
+    gen.ETAPY_Z_BAZY = et
+    try:
+        import uslugi_w
+        uslugi_w.ETAPY_Z_BAZY = et
+    except Exception:
+        pass
     n = gen.zbuduj_pliki(katalog)
     _kopiuj_zdjecia(katalog)
     return n

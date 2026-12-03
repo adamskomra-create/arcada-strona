@@ -535,6 +535,14 @@ WERSJA = _os.environ.get('ARCADA_WERSJA') or _dt.datetime.now().strftime('%H:%M 
 
 DOMENA = 'https://arcadaconcept.pl/strona/'
 
+def _css_procesu():
+    """CSS mapy procesu. Import w srodku funkcji, bo proces.py importuje barwy z b.py."""
+    try:
+        import proces
+        return proces.css()
+    except Exception:
+        return ''
+
 def strona(akt,tytul,opis,zb,tresc,plik=None,dane=''):
     nav=''.join(f'<a href="{h}"{" aria-current=\"page\"" if h==akt else ""}>{t}</a>' for t,h in STRONY)
     kanon = DOMENA + (plik or akt)
@@ -564,7 +572,7 @@ def strona(akt,tytul,opis,zb,tresc,plik=None,dane=''):
      '<meta http-equiv="pragma" content="no-cache">'
      '<meta http-equiv="expires" content="0">'
      f'<title>{tytul}</title><meta name="description" content="{opis}">'
-     f'<style>{CSS}</style></head><body>'
+     f'<style>{CSS}{_css_procesu()}</style></head><body>'
      '<a class="skip" href="#main">Przejdź do treści</a>'
      f'<header><div class="w hin"><a href="index.html" aria-label="Arcada Concept, strona główna">{logo(30)}</a>'
      f'<nav class="gl" aria-label="Główne">{nav}</nav>'
