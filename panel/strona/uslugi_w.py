@@ -66,8 +66,8 @@ def ikona(k, rozm=24, grubosc=2.1):
             f'stroke-linejoin="round" aria-hidden="true">{d}</svg>')
 
 
-def pasek(akt):
-    l = ''.join(f'<a href="uslugi-{k}.html"{" class=\"akt\"" if k == akt else ""}>{n}</a>'
+def pasek(akt, wzor='uslugi-{}.html'):
+    l = ''.join(f'<a href="{wzor.format(k)}"{" class=\"akt\"" if k == akt else ""}>{n}</a>'
                 for k, n in WARIANTY)
     return f'<div class="wyb">{l}</div>'
 
@@ -190,7 +190,7 @@ def _cta():
 
 
 # =================== WARIANT A: kafle ===================
-def wariant_a():
+def tresc_a():
     gr = ''
     for g, items in USL:
         kafle = ''
@@ -200,11 +200,14 @@ def wariant_a():
                       f'<p class="zysk">{ikona("strzalka", 17)}<span>{ZYSK[t]}</span></p></article>')
         gr += (f'<div class="kaf-gr"><div class="kaf-nag"><span class="ik">{ikona(IK_GRUP[g], 22)}</span>'
                f'<h2>{g}</h2></div><div class="kaf-siat">{kafle}</div></div>')
+    return f'<section><div class="w">{gr}</div></section>'
+
+
+def wariant_a():
     return (blok('Zakres', 'Remont zabytku - osiem usług w jednym miejscu',
                  'Ekspertyza, inwentaryzacja, pozwolenie konserwatorskie, dotacje, projekt '
                  'i wykonawstwo. Możecie wziąć całość albo jeden element.', cta=False, maly=True),
-            css() + f'<section><div class="w">{gr}</div></section>' + _cta() + _kroki()
-            + pasek('a') + SKRYPT)
+            css() + tresc_a() + _cta() + _kroki() + pasek('a') + SKRYPT)
 
 
 # =================== WARIANT B: sciezka ===================
@@ -219,7 +222,7 @@ ETAPY = [
 ]
 
 
-def wariant_b():
+def tresc_b():
     sek = ''
     for i, (g, items) in enumerate(USL):
         tyt, opis = ETAPY[i]
@@ -230,12 +233,15 @@ def wariant_b():
                     f'<p class="zysk">{ZYSK[t]}</p></div></div>')
         sek += (f'<div class="sc-et"><span class="nr">{i+1:02d}</span>'
                 f'<h2>{tyt}</h2><p>{opis}</p>{poz}</div>')
+    return f'<section><div class="w"><div class="sc">{sek}</div></div></section>'
+
+
+def wariant_b():
     return (blok('Zakres', 'Remont zabytku krok po kroku: od oględzin do rozliczonej dotacji',
                  'Trzy etapy, osiem usług - od ekspertyzy przed zakupem, przez pozwolenie '
                  'konserwatorskie i dofinansowanie, po odbiór. Wchodzimy na każdym z nich '
                  'albo prowadzimy całość.', cta=False, maly=True),
-            css() + f'<section><div class="w"><div class="sc">{sek}</div></div></section>'
-            + _cta() + _kroki() + pasek('b') + SKRYPT)
+            css() + tresc_b() + _cta() + _kroki() + pasek('b') + SKRYPT)
 
 
 # =================== WARIANT C: od czego zaczynasz ===================
@@ -261,7 +267,7 @@ def _kotwica(g):
             .replace('ć', 'c').replace('ś', 's').replace('ń', 'n'))
 
 
-def wariant_c():
+def tresc_c():
     we = ''.join(
         f'<a class="we wej" href="{cel}"><span class="ik">{ikona(ik, 27)}</span>'
         f'<h2>{tyt}</h2><p>{op}</p>'
@@ -277,15 +283,18 @@ def wariant_c():
                f'<div class="kaf-nag"><span class="ik">{ikona(IK_GRUP[g], 22)}</span>'
                f'<h2>{g}</h2></div>{poz}'
                f'<div style="border-top:1px solid {LIN}"></div></div>')
+    return (f'<section><div class="w"><div class="we-siat" style="margin-top:0">{we}</div></div></section>'
+            + f'<section class="szara"><div class="w"><div class="nag"><h2>Pełny zakres</h2></div>'
+            f'{gr}</div></section>')
+
+
+def wariant_c():
     return (blok('Zakres', 'Remont zabytku - od czego zacząć',
                  'Cztery sytuacje, w których się do nas zgłaszacie, i pierwszy krok dla każdej. '
                  'Niżej pełny zakres: ekspertyza, inwentaryzacja, pozwolenie konserwatorskie, '
                  'dotacje, projekt i wykonawstwo.', cta=False, maly=True),
-            css()
-            + f'<section><div class="w"><div class="we-siat" style="margin-top:0">{we}</div></div></section>'
-            + f'<section class="szara"><div class="w"><div class="nag"><h2>Pełny zakres</h2></div>'
-            f'{gr}</div></section>'
-            + _cta() + _kroki() + pasek('c') + SKRYPT)
+            css() + tresc_c() + _cta() + _kroki() + pasek('c') + SKRYPT)
 
 
 RENDER = {'a': wariant_a, 'b': wariant_b, 'c': wariant_c}
+SEKCJA = {'a': tresc_a, 'b': tresc_b, 'c': tresc_c}

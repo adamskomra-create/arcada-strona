@@ -42,7 +42,34 @@ def fig(f,cap,alt,ratio='3 / 4',pos='50% 50%'):
             f'<figcaption>{cap}</figcaption></figure>')
 
 # ---------------- START ----------------
-def p_start():
+def _sekcja_uslug(w='a'):
+    """Sekcja uslug w wybranym wariancie - ta sama tresc co na podstronie Uslugi."""
+    from uslugi_w import SEKCJA, css as _css
+    return (_css()
+            + '<style>.usl-blok>section:first-of-type{padding-top:0}'
+              '.usl-nag{padding-bottom:8px}</style>'
+            + '<section class="usl-nag"><div class="w"><div class="nag"><span class="m">Zakres</span>'
+              '<h2>Osiem usług przy remoncie zabytku</h2>'
+              '<p class="lead">Od ekspertyzy przed zakupem po rozliczenie dotacji. '
+              'Możecie wziąć całość albo jeden element.</p></div></div></section>'
+            + '<div class="usl-blok">' + SEKCJA.get(w, SEKCJA['a'])() + '</div>')
+
+
+def _sekcja_pytan():
+    return ('<section><div class="w"><div class="nag"><span class="m">Pytania</span>'
+            '<h2>O co pytacie najczęściej</h2></div>'
+            '<div style="margin-top:30px;max-width:62em">'
+            + ''.join(f'<details><summary>{q}</summary><p>{o}</p></details>' for q, o in USL_FAQ)
+            + '</div></div></section>')
+
+
+def _pasek_wariantow(w='a'):
+    """Plywajacy przelacznik wariantow sekcji uslug. Narzedzie robocze - po wyborze znika."""
+    from uslugi_w import pasek, SKRYPT
+    return pasek(w, wzor='index-{}.html').replace('index-a.html', 'index.html') + SKRYPT
+
+
+def p_start(w='a'):
     kar=''.join(f'<a class="kar" href="{h if h.startswith("uslugi") else "kontakt.html"}"><span class="nr">{i+1:02d}</span><h3>{t}</h3><p>{d}</p><p>{s}</p><span class="wiec">{c}</span></a>'
                 for i,(t,d,s,h,c) in enumerate(PERS))
     return (blok('Remonty obiektów zabytkowych · cała Polska','Remontujemy tylko zabytki. Nic innego.',
@@ -78,6 +105,8 @@ f'''<section><div class="w">
 <div class="boks"><div style="aspect-ratio:4/3"><img src="img/ilustracja-skaner-laserowy-na-statywie-1024.webp" alt="Skaner laserowy na statywie" loading="lazy" style="object-fit:contain"></div><p class="m" style="margin-top:12px">Skaner · wnętrza, krypty, sklepienia</p></div></div>
 </div></section>
 
+''' + _sekcja_uslug(w) + _proces_sekcja() + _sekcja_pytan() + f'''
+
 <section><div class="w">
 <div class="nag"><span class="m">Poradnik</span><h2>Zanim ruszy remont</h2></div>
 <div class="g3" style="margin-top:30px">
@@ -95,7 +124,7 @@ f'''<section><div class="w">
 <h2 style="max-width:18em;margin:0 auto">Macie obiekt pod ochroną konserwatora?</h2>
 <p class="lead" style="margin:14px auto 0">Napiszcie, co to za budynek i co chcecie zrobić. Odpowiadamy w ciągu dwóch dni roboczych.</p>
 <p style="margin-top:28px"><a class="btn" href="kontakt.html">Opiszcie obiekt</a></p>
-</div></section>''')
+</div></section>''' + _pasek_wariantow(w))
 
 # ---------------- PORTFOLIO ----------------
 OBIEKTY_Z_BAZY=None   # ustawiane przez budowa.py; None = stara, wpisana na sztywno zawartosc
@@ -667,6 +696,20 @@ def zbuduj_pliki(out=None):
       open(f"{out}/{pl}",'w',encoding='utf-8').write(
           strona('realizacje.html',tyt,op,zb,tr,plik=pl,dane=_dane_obiektu(o,pl)))
       n+=1
+  # warianty strony glownej - narzedzie do wyboru, kasowane po decyzji
+  try:
+    import uslugi_w as _uw0
+    for k, nazwa in _uw0.WARIANTY:
+      if k == 'a':
+        continue
+      pl = f'index-{k}.html'
+      zb, tr = p_start(k)
+      open(f'{out}/{pl}','w',encoding='utf-8').write(
+          strona('index.html', f'Strona główna, wariant {k.upper()}: {nazwa} - Arcada Concept',
+                 'Propozycja układu strony głównej. Wersja robocza do wyboru.', zb, tr))
+      n+=1
+  except Exception as e:
+    print('warianty glownej pominiete:', e)
   # propozycje podstrony uslug
   try:
     import uslugi_w as _uw
