@@ -982,6 +982,15 @@ def _nasz_okres(o):
     p,k=w[0]['data'],w[-1]['data']
     return p if p==k else f'{p} - {k}'
 
+def _galeria_obiektu(o):
+    """Wszystkie materialy obiektu w jednej sekcji, pod trescia strony."""
+    try:
+        import galeria
+        return galeria.sekcja(o)
+    except Exception as e:
+        print('galeria pominieta:', e)
+        return ''
+
 def p_obiekt(o,i,ile):
     rys,podp=_rysunek(o)
     f=_oklad(o)
@@ -1021,7 +1030,7 @@ def p_obiekt(o,i,ile):
          f'<p class="dane-nr">{i+1:02d} z {ile:02d}</p></aside>'
          f'</div></div></section>')
     return (blok('Realizacja',o['tytul'],o.get('podtytul') or '',cta=False,maly=True,
-                 obraz=f,podpis=''), sek)
+                 obraz=f,podpis=''), sek+_galeria_obiektu(o))
 
 def p_obiekt_wariant(o,i,ile,w):
     """Ten sam obiekt w czterech układach - do wyboru."""
@@ -1080,7 +1089,7 @@ def p_obiekt_wariant(o,i,ile,w):
              f'<div class="ob-ukl"><div class="ob-tresc">{lead}{plak}{rysunek}{hist}{dok}</div>'
              f'{dane}</div></div></section>')
     return (blok('Realizacja',o['tytul'],o.get('podtytul') or '',cta=False,maly=True,
-                 obraz=(None if w=='c' else f),podpis=''), sek)
+                 obraz=(None if w=='c' else f),podpis=''), sek+_galeria_obiektu(o))
 
 def _opis_obiektu(o):
     """Opis pod wyniki wyszukiwania: co, gdzie, w jakim zakresie - 110-158 znakow."""
