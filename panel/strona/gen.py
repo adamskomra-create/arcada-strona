@@ -646,6 +646,19 @@ def zbuduj_pliki(out=None):
       open(f"{out}/{pl}",'w',encoding='utf-8').write(
           strona('realizacje.html',tyt,op,zb,tr,plik=pl,dane=_dane_obiektu(o,pl)))
       n+=1
+  # propozycje podstrony uslug
+  try:
+    import uslugi_w as _uw
+    for k,nazwa in _uw.WARIANTY:
+      zb,tr=_uw.RENDER[k]()
+      pl=f'uslugi-{k}.html'
+      open(f'{out}/{pl}','w',encoding='utf-8').write(
+          strona('uslugi.html',f'Usługi, wariant {k.upper()}: {nazwa} - Arcada Concept',
+                 'Propozycja układu podstrony Usługi. Wersja robocza do wyboru.',
+                 zb,tr,plik=pl))
+      n+=1
+  except Exception as e:
+    print('warianty uslug pominiete:',e)
   # strony artykulow poradnika
   try:
     import poradnik as _por

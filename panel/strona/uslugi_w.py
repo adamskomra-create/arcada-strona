@@ -1,0 +1,288 @@
+# -*- coding: utf-8 -*-
+"""Trzy propozycje podstrony Uslugi. Te same osiem pozycji z dane.USL,
+rozne podanie. Ikony rysowane od zera, linia 1.5, ten sam zestaw w kazdym wariancie."""
+from b import ZIE, ZIED, KREM, INK, MUT, LIN, SZA, blok
+from dane import USL, KROKI
+
+WARIANTY = [('a', 'Kafle'), ('b', 'Ścieżka'), ('c', 'Od czego zaczynasz')]
+
+# ---- ikony: viewBox 24, bez wypelnienia, linia dziedziczy kolor tekstu ----
+IKONY = {
+ 'lupa':    '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 12.5V20H11"/>'
+            '<circle cx="15.8" cy="15.8" r="3.3"/><path d="m18.2 18.2 2.8 2.8"/>',
+ 'pomiar':  '<rect x="3.5" y="6.5" width="11" height="13.5" rx="1.2"/>'
+            '<path d="M6.5 10h2M6.5 14h2M11 10h1M11 14h1M6.5 18h5"/>'
+            '<path d="M19 6.5v13.5M17.4 8.1 19 6.5l1.6 1.6M17.4 18.4 19 20l1.6-1.6"/>',
+ 'pieczec': '<path d="M7 3h7l4 4v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/>'
+            '<path d="M14 3v4h4"/><circle cx="11.5" cy="13" r="2.6"/>'
+            '<path d="M10.2 15.3 9.6 18.5l1.9-1 1.9 1-.6-3.2"/>',
+ 'moneta':  '<circle cx="12" cy="8.5" r="4"/><path d="M12 6.6v3.8M10.6 7.6h2.8"/>'
+            '<path d="M3.5 16.2c2.2-1.3 4.4-1.3 6.6 0l2.4 1.3h4.3a1.6 1.6 0 0 1 0 3.2H9.2l-5.7-2.7z"/>',
+ 'rysunek': '<rect x="3" y="4.5" width="18" height="15" rx="1.4"/><path d="M3 9h18M8.5 9v10.5"/>'
+            '<path d="M12 12.5h5.5M12 12.5l1.3-1.3M12 12.5l1.3 1.3"/><path d="M12 16h3.5"/>',
+ 'mur':     '<path d="M3 7.5h18M3 12h18M3 16.5h18"/><path d="M3 7.5v9M21 7.5v9"/>'
+            '<path d="M9 7.5V12M15 12v4.5M9 16.5V12"/>',
+ 'teczka':  '<rect x="4.5" y="4" width="15" height="17" rx="2"/>'
+            '<path d="M9 4h6v2.6H9z"/>'
+            '<path d="m8.6 11.6 1.5 1.5 3.2-3.2M8.6 17l1.5 1.5 3.2-3.2"/>',
+ 'oko':     '<path d="M2.8 12.2S6.1 7 12 7s9.2 5.2 9.2 5.2S17.9 17.4 12 17.4 2.8 12.2 2.8 12.2z"/>'
+            '<circle cx="12" cy="12.2" r="2.3"/>',
+ 'klucz':   '<circle cx="8" cy="12" r="3.4"/><path d="M11.4 12H21M18 12v3M15 12v2.2"/>',
+ 'dom':     '<path d="M3.5 11 12 4l8.5 7"/><path d="M6 12.5V20h12v-7.5"/><path d="M10 20v-4.5h4V20"/>',
+ 'zegar':   '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.3l3.2 2"/>',
+ 'strzalka':'<path d="M5 12h13M13.5 7.5 18.5 12l-5 4.5"/>',
+}
+
+# przypisanie ikony do pozycji z USL
+IK = {
+ 'Ekspertyza przed zakupem': 'lupa',
+ 'Inwentaryzacja i pomiar': 'pomiar',
+ 'Formalności z konserwatorem': 'pieczec',
+ 'Dofinansowania': 'moneta',
+ 'Projekt budowlany i wykonawczy': 'rysunek',
+ 'Roboty budowlane': 'mur',
+ 'Obsługa inwestorska': 'teczka',
+ 'Nadzór autorski': 'oko',
+}
+IK_GRUP = {'Przed zakupem': 'lupa', 'Papiery i pieniądze': 'pieczec', 'Budowa': 'mur'}
+
+# jedno zdanie korzysci pod kazda pozycja - co klient z tego ma
+ZYSK = {
+ 'Ekspertyza przed zakupem': 'Wiecie, ile realnie kosztuje ten budynek, zanim podpiszecie akt.',
+ 'Inwentaryzacja i pomiar': 'Każdy wymiar zmierzony, żaden zgadnięty. Podkład pod projekt i kosztorys.',
+ 'Formalności z konserwatorem': 'Nie piszecie ani jednego pisma do urzędu.',
+ 'Dofinansowania': 'Sprawdzamy wszystkie ścieżki i pilnujemy terminów naborów.',
+ 'Projekt budowlany i wykonawczy': 'Projekt na tyle szczegółowy, że konserwator nie wzywa do uzupełnień.',
+ 'Roboty budowlane': 'Jeden wykonawca od muru po żeliwo, bez zrzucania się na podwykonawców.',
+ 'Obsługa inwestorska': 'Jeden telefon zamiast pięciu. Ktoś to spina za Was.',
+ 'Nadzór autorski': 'Dotacja rozliczona, odbiór podpisany, dokumentacja komplet.',
+}
+
+
+def ikona(k, rozm=24, grubosc=1.5):
+    d = IKONY.get(k, IKONY['dom'])
+    return (f'<svg viewBox="0 0 24 24" width="{rozm}" height="{rozm}" fill="none" '
+            f'stroke="currentColor" stroke-width="{grubosc}" stroke-linecap="round" '
+            f'stroke-linejoin="round" aria-hidden="true">{d}</svg>')
+
+
+def pasek(akt):
+    l = ''.join(f'<a href="uslugi-{k}.html"{" class=\"akt\"" if k == akt else ""}>{n}</a>'
+                for k, n in WARIANTY)
+    return f'<div class="wyb">{l}</div>'
+
+
+def css():
+    return f"""<style>
+.wyb{{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;
+ display:flex;gap:4px;background:{ZIED};padding:5px;border-radius:999px;
+ box-shadow:0 8px 28px rgba(0,0,0,.22)}}
+.wyb a{{color:rgba(242,245,243,.72);font-size:13.5px;padding:8px 16px;border-radius:999px;
+ text-decoration:none;white-space:nowrap}}
+.wyb a.akt{{background:{KREM};color:{ZIED};font-weight:500}}
+main > section:first-of-type{{padding-top:48px}}
+.ik{{display:inline-flex;align-items:center;justify-content:center;flex:none;
+ border-radius:50%;transition:background .18s,color .18s,transform .18s}}
+
+/* ---------- A: kafle ---------- */
+.kaf-gr{{margin-top:54px}}
+.kaf-gr:first-child{{margin-top:0}}
+.kaf-nag{{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid {LIN}}}
+.kaf-nag .ik{{width:34px;height:34px;background:{SZA};color:{ZIE}}}
+.kaf-nag h2{{font-size:19px;letter-spacing:.01em}}
+.kaf-siat{{display:grid;grid-template-columns:repeat(auto-fit,minmax(286px,1fr));gap:16px;margin-top:20px}}
+.kaf{{background:#fff;border:1px solid {LIN};border-radius:14px;padding:24px 24px 22px;
+ display:flex;flex-direction:column;transition:transform .18s,border-color .18s,box-shadow .18s}}
+.kaf:hover{{transform:translateY(-3px);border-color:{ZIE};box-shadow:0 10px 26px rgba(18,22,21,.07)}}
+.kaf .ik{{width:46px;height:46px;background:{SZA};color:{ZIE};margin-bottom:16px}}
+.kaf:hover .ik{{background:{ZIE};color:{KREM};transform:scale(1.05)}}
+.kaf h3{{font-size:17.5px;line-height:1.3}}
+.kaf p{{color:{MUT};font-size:14.5px;line-height:1.55;margin-top:8px}}
+.kaf .zysk{{margin-top:auto;padding-top:14px;color:{ZIE};font-size:13.5px;line-height:1.45;
+ display:flex;gap:8px;align-items:flex-start}}
+.kaf .zysk svg{{flex:none;margin-top:2px}}
+
+/* ---------- B: sciezka ---------- */
+.sc{{margin-top:6px;position:relative;padding-left:62px}}
+.sc::before{{content:'';position:absolute;left:21px;top:10px;bottom:10px;width:2px;background:{LIN}}}
+.sc-et{{position:relative;margin-bottom:46px}}
+.sc-et .nr{{position:absolute;left:-62px;top:4px;width:44px;height:44px;display:flex;
+ align-items:center;justify-content:center;background:{ZIE};border-radius:50%;
+ color:{KREM};font-family:'PM';font-size:13px;transition:transform .2s}}
+.sc-et:hover .nr{{transform:scale(1.08)}}
+.sc-et > h2{{font-size:22px;padding-top:9px}}
+.sc-et > p{{color:{MUT};margin-top:5px;max-width:48em}}
+.sc-poz{{display:grid;grid-template-columns:48px minmax(0,1fr);gap:18px;align-items:start;
+ padding:20px 20px 20px 16px;margin-top:14px;border-radius:12px;
+ border:1px solid transparent;transition:background .18s,border-color .18s}}
+.sc-poz:hover{{background:#fff;border-color:{LIN}}}
+.sc-poz .ik{{width:44px;height:44px;background:{SZA};color:{ZIE}}}
+.sc-poz:hover .ik{{background:{ZIE};color:{KREM}}}
+.sc-poz h3{{font-size:17px}}
+.sc-poz p{{color:{MUT};font-size:14.5px;line-height:1.55;margin-top:6px;max-width:46em}}
+.sc-poz .zysk{{color:{ZIE};font-size:13.5px;margin-top:9px;max-height:0;opacity:0;overflow:hidden;
+ transition:max-height .22s ease,opacity .22s ease}}
+.sc-poz:hover .zysk{{max-height:60px;opacity:1}}
+
+/* ---------- C: od czego zaczynasz ---------- */
+.we-siat{{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:14px;margin-top:8px}}
+.we{{display:block;text-decoration:none;color:inherit;background:{ZIED};border-radius:16px;
+ padding:26px 24px 22px;position:relative;overflow:hidden;
+ transition:transform .18s,box-shadow .18s}}
+.we:hover{{transform:translateY(-4px);box-shadow:0 14px 34px rgba(18,22,21,.2)}}
+.we .ik{{width:46px;height:46px;background:rgba(242,245,243,.12);color:{KREM};margin-bottom:18px}}
+.we:hover .ik{{background:{KREM};color:{ZIED}}}
+.we h2{{color:{KREM};font-size:18px;line-height:1.28;letter-spacing:0}}
+.we p{{color:rgba(242,245,243,.72);font-size:14px;line-height:1.5;margin-top:8px}}
+.we .idz{{display:flex;align-items:center;gap:7px;color:{KREM};font-size:13.5px;margin-top:16px;
+ opacity:.8;transition:gap .18s,opacity .18s}}
+.we:hover .idz{{gap:12px;opacity:1}}
+.us-row{{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:18px;align-items:center;
+ padding:19px 0;border-top:1px solid {LIN};transition:padding-left .18s}}
+.us-row:hover{{padding-left:8px}}
+.us-row .ik{{width:40px;height:40px;background:{SZA};color:{ZIE}}}
+.us-row:hover .ik{{background:{ZIE};color:{KREM}}}
+.us-row h3{{font-size:16.5px}}
+.us-row p{{color:{MUT};font-size:14px;line-height:1.5;margin-top:4px}}
+.us-row .zysk{{color:{ZIE};font-size:13px;text-align:right;max-width:19em;line-height:1.4}}
+@media(max-width:760px){{.us-row{{grid-template-columns:40px minmax(0,1fr)}}
+ .us-row .zysk{{grid-column:2;text-align:left;max-width:none;margin-top:6px}}
+ .sc{{padding-left:0}}.sc::before{{display:none}}
+ .sc-et .nr{{position:static;margin-bottom:12px;display:inline-flex}}}}
+/* wejscie elementow */
+.wej{{opacity:0;transform:translateY(10px);transition:opacity .5s ease,transform .5s ease}}
+.wej.jest{{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){{.wej{{opacity:1;transform:none;transition:none}}
+ .kaf,.we,.us-row,.ik{{transition:none}}}}
+</style>"""
+
+
+SKRYPT = """<script>
+(()=>{const el=[...document.querySelectorAll('.wej')];
+if(!('IntersectionObserver' in window)){el.forEach(e=>e.classList.add('jest'));return;}
+const o=new IntersectionObserver((w)=>{w.forEach(x=>{if(x.isIntersecting){
+ x.target.classList.add('jest');o.unobserve(x.target);}})},{rootMargin:'0px 0px -40px 0px'});
+el.forEach((e,i)=>{e.style.transitionDelay=(i%4)*60+'ms';o.observe(e);});})();
+</script>"""
+
+
+def _kroki():
+    poz = ''.join(
+        f'<li class="wej" style="display:grid;grid-template-columns:46px 1fr;gap:20px;'
+        f'border-top:1px solid {LIN};padding:22px 0"><span class="m">{i+1:02d}</span>'
+        f'<div><h3>{t}</h3><p class="cicha" style="margin-top:5px">{d}</p></div></li>'
+        for i, (t, d) in enumerate(KROKI))
+    return (f'<section class="szara"><div class="w"><div class="nag"><span class="m">Jak pracujemy</span>'
+            f'<h2>Pięć kroków, zawsze w tej samej kolejności</h2></div>'
+            f'<ol style="margin-top:34px;max-width:52em">{poz}</ol></div></section>')
+
+
+def _cta():
+    return (f'<section><div class="w" style="text-align:center">'
+            f'<h2 style="max-width:17em;margin:0 auto">Nie wiecie, od czego zacząć?</h2>'
+            f'<p class="lead" style="max-width:42em;margin:12px auto 0">Napiszcie, co to za budynek '
+            f'i co chcecie zrobić. Odpowiadamy w ciągu dwóch dni roboczych, a pierwsza rozmowa '
+            f'nic nie kosztuje.</p>'
+            f'<p style="margin-top:26px"><a class="btn" href="kontakt.html">Opiszcie obiekt</a></p>'
+            f'</div></section>')
+
+
+# =================== WARIANT A: kafle ===================
+def wariant_a():
+    gr = ''
+    for g, items in USL:
+        kafle = ''
+        for t, d in items:
+            kafle += (f'<article class="kaf wej"><span class="ik">{ikona(IK[t], 24)}</span>'
+                      f'<h3>{t}</h3><p>{d}</p>'
+                      f'<p class="zysk">{ikona("strzalka", 16)}<span>{ZYSK[t]}</span></p></article>')
+        gr += (f'<div class="kaf-gr"><div class="kaf-nag"><span class="ik">{ikona(IK_GRUP[g], 19)}</span>'
+               f'<h2>{g}</h2></div><div class="kaf-siat">{kafle}</div></div>')
+    return (blok('Zakres', 'Osiem rzeczy, które robimy przy zabytku',
+                 'Możecie wziąć całość albo jeden element. Przy każdej pozycji piszemy, '
+                 'co z niej realnie macie.', cta=False, maly=True),
+            css() + f'<section><div class="w">{gr}</div></section>' + _cta() + _kroki()
+            + pasek('a') + SKRYPT)
+
+
+# =================== WARIANT B: sciezka ===================
+ETAPY = [
+ ('Zanim kupicie albo zanim ruszycie',
+  'Dwie rzeczy, które decydują o wszystkim dalej: czy ten budynek jest wart tych pieniędzy '
+  'i jak dokładnie wygląda naprawdę.'),
+ ('Papiery, bez których nie ma budowy',
+  'Urząd, pozwolenia i pieniądze. Ten etap trwa najdłużej i tu najłatwiej stracić rok.'),
+ ('Roboty i odbiór',
+  'Od pierwszego rusztowania do podpisanego protokołu i rozliczonej dotacji.'),
+]
+
+
+def wariant_b():
+    sek = ''
+    for i, (g, items) in enumerate(USL):
+        tyt, opis = ETAPY[i]
+        poz = ''
+        for t, d in items:
+            poz += (f'<div class="sc-poz wej"><span class="ik">{ikona(IK[t], 23)}</span>'
+                    f'<div><h3>{t}</h3><p>{d}</p>'
+                    f'<p class="zysk">{ZYSK[t]}</p></div></div>')
+        sek += (f'<div class="sc-et"><span class="nr">{i+1:02d}</span>'
+                f'<h2>{tyt}</h2><p>{opis}</p>{poz}</div>')
+    return (blok('Zakres', 'Droga od pierwszych oględzin do rozliczonej dotacji',
+                 'Trzy etapy, osiem usług. Wchodzimy na każdym z nich albo prowadzimy całość.',
+                 cta=False, maly=True),
+            css() + f'<section><div class="w"><div class="sc">{sek}</div></div></section>'
+            + _cta() + _kroki() + pasek('b') + SKRYPT)
+
+
+# =================== WARIANT C: od czego zaczynasz ===================
+WEJSCIA = [
+ ('klucz', 'Oglądam obiekt do kupienia',
+  'Chcecie wiedzieć, ile naprawdę kosztuje doprowadzenie go do używalności.',
+  'Zaczynamy od ekspertyzy', '#przed-zakupem'),
+ ('dom', 'Mam zabytek i nie wiem, co dalej',
+  'Jest wpis do rejestru, jest budynek i jest pytanie, od czego zacząć.',
+  'Zaczynamy od pomiaru', '#przed-zakupem'),
+ ('zegar', 'Zbliża się nabór na dotację',
+  'Termin jest sztywny, a wniosek wymaga dokumentacji, której jeszcze nie ma.',
+  'Zaczynamy od papierów', '#papiery-i-pieniadze'),
+ ('mur', 'Mam projekt, szukam wykonawcy',
+  'Dokumentacja gotowa, potrzebna ekipa, która umie pracować przy zabytku.',
+  'Zaczynamy od budowy', '#budowa'),
+]
+
+
+def _kotwica(g):
+    return (g.lower().replace(' ', '-').replace('ą', 'a').replace('ę', 'e')
+            .replace('ó', 'o').replace('ł', 'l').replace('ż', 'z').replace('ź', 'z')
+            .replace('ć', 'c').replace('ś', 's').replace('ń', 'n'))
+
+
+def wariant_c():
+    we = ''.join(
+        f'<a class="we wej" href="{cel}"><span class="ik">{ikona(ik, 23)}</span>'
+        f'<h2>{tyt}</h2><p>{op}</p>'
+        f'<span class="idz">{akcja} {ikona("strzalka", 15)}</span></a>'
+        for ik, tyt, op, akcja, cel in WEJSCIA)
+    gr = ''
+    for g, items in USL:
+        poz = ''.join(
+            f'<div class="us-row wej"><span class="ik">{ikona(IK[t], 21)}</span>'
+            f'<div><h3>{t}</h3><p>{d}</p></div>'
+            f'<p class="zysk">{ZYSK[t]}</p></div>' for t, d in items)
+        gr += (f'<div id="{_kotwica(g)}" style="margin-top:50px;scroll-margin-top:90px">'
+               f'<div class="kaf-nag"><span class="ik">{ikona(IK_GRUP[g], 19)}</span>'
+               f'<h2>{g}</h2></div>{poz}'
+               f'<div style="border-top:1px solid {LIN}"></div></div>')
+    return (blok('Zakres', 'Powiedzcie, w którym miejscu jesteście',
+                 'Każda z czterech sytuacji prowadzi do innego pierwszego kroku. '
+                 'Niżej pełny zakres, gdybyście woleli przejrzeć wszystko.',
+                 cta=False, maly=True),
+            css()
+            + f'<section><div class="w"><div class="we-siat" style="margin-top:0">{we}</div></div></section>'
+            + f'<section class="szara"><div class="w"><div class="nag"><h2>Pełny zakres</h2></div>'
+            f'{gr}</div></section>'
+            + _cta() + _kroki() + pasek('c') + SKRYPT)
+
+
+RENDER = {'a': wariant_a, 'b': wariant_b, 'c': wariant_c}
