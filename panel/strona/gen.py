@@ -215,12 +215,13 @@ f'''<section><div class="w">
 # ---------------- USLUGI ----------------
 def _proces_sekcja():
     """Mapa procesu z panelu. Osobny modul, bo korzystaja z niej takze warianty."""
-    import proces as _p
+    import proces_dyn as _pd
     from uslugi_w import ikona as _ik
     return (f'<section class="szara"><div class="w"><div class="nag"><span class="m">Jak pracujemy</span>'
-            f'<h2>Przebieg remontu zabytku krok po kroku</h2></div>'
-            f'{_p.mapka(ETAPY_Z_BAZY, _ik)}'
-            f'<ol class="proc">{_p.sekcja(ETAPY_Z_BAZY, _ik)}</ol></div></section>')
+            f'<h2>Przebieg remontu zabytku krok po kroku</h2>'
+            f'<p class="lead">Osiem etapów. Kliknijcie dowolny, żeby zobaczyć, co się na nim dzieje '
+            f'i co w tym czasie robicie Wy.</p></div>'
+            f'{_pd.mapa(ETAPY_Z_BAZY, _ik)}</div></section>')
 
 
 def p_uslugi():

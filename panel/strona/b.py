@@ -538,8 +538,8 @@ DOMENA = 'https://arcadaconcept.pl/strona/'
 def _css_procesu():
     """CSS mapy procesu. Import w srodku funkcji, bo proces.py importuje barwy z b.py."""
     try:
-        import proces
-        return proces.css()
+        import proces, proces_dyn
+        return proces.css() + proces_dyn.css()
     except Exception:
         return ''
 

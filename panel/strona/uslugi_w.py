@@ -171,12 +171,12 @@ ETAPY_Z_BAZY = None   # ustawiane przez gen.py; None = awaryjna lista z dane.KRO
 
 
 def _kroki():
-    import proces as _p
-    tresc = _p.sekcja(ETAPY_Z_BAZY, ikona)
+    import proces_dyn as _pd
     return (f'<section class="szara"><div class="w"><div class="nag"><span class="m">Jak pracujemy</span>'
-            f'<h2>Przebieg remontu zabytku krok po kroku</h2></div>'
-            f'{_p.mapka(ETAPY_Z_BAZY, ikona)}'
-            f'<ol class="proc">{tresc}</ol></div></section>')
+            f'<h2>Przebieg remontu zabytku krok po kroku</h2>'
+            f'<p class="lead">Osiem etapów. Kliknijcie dowolny, żeby zobaczyć, co się na nim dzieje '
+            f'i co w tym czasie robicie Wy.</p></div>'
+            f'{_pd.mapa(ETAPY_Z_BAZY, ikona)}</div></section>')
 
 
 def _cta():

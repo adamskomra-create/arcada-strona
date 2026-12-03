@@ -48,7 +48,7 @@ def _kopiuj_zdjecia(out):
 def _jedno(db, katalog, z_demo):
     if STRONA not in sys.path:
         sys.path.insert(0, STRONA)
-    for m in ('gen', 'b', 'mapa', 'dane', 'proces', 'uslugi_w', 'poradnik', 'uklady', 'wybor'):
+    for m in ('gen', 'b', 'mapa', 'dane', 'proces', 'proces_dyn', 'uslugi_w', 'poradnik', 'uklady', 'wybor'):
         sys.modules.pop(m, None)
     import gen
     gen.OBIEKTY_Z_BAZY = _obiekty(db, z_demo)
