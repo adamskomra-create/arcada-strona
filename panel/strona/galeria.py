@@ -37,6 +37,15 @@ def css():
 .gal-k .rola{{display:block;font-size:11px;letter-spacing:.09em;text-transform:uppercase;
  color:{ZIE};margin-bottom:4px}}
 .gal-pusto{{color:{MUT};font-size:15px;margin:0}}
+.ob-gal{{margin-top:46px}}
+.ob-gal>h2{{font-size:24px;margin:0 0 6px}}
+.ob-gal>p.cicha{{margin:0}}
+.ob-gal .gal{{margin-top:22px}}
+.gal-wiecej{{margin-top:18px}}
+.gal-wiecej button{{font:inherit;font-size:14px;padding:10px 20px;border-radius:999px;
+ cursor:pointer;border:1px solid {LIN};background:#fff;color:{INK}}}
+.gal-wiecej button:hover{{border-color:{ZIE};color:{ZIED}}}
+.gal-k[hidden]{{display:none}}
 .gal-lb{{position:fixed;inset:0;z-index:80;background:rgba(10,14,12,.93);display:none;
  align-items:center;justify-content:center;padding:28px}}
 .gal-lb.on{{display:flex}}
@@ -68,17 +77,31 @@ SKRYPT = """<script>
      filtry=[].slice.call(g.querySelectorAll('.gal-f button')),
      pusto=g.querySelector('.gal-pusto'),
      lb=document.querySelector('.gal-lb');
- var widoczne=kafle.slice(), biez=0;
+ var widoczne=kafle.slice(), biez=0, rola='*', rozwin=false;
+ var wiecej=g.querySelector('.gal-wiecej'), PROG=8;
  var filtruj=function(r){
-  filtry.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.rola===r?'true':'false'); });
+  if(r) rola=r;
+  filtry.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.rola===rola?'true':'false'); });
+  var pas=[];
+  kafle.forEach(function(k){ if(rola==='*'||k.dataset.rola===rola) pas.push(k); });
   widoczne=[];
-  kafle.forEach(function(k){
-   var ok=(r==='*'||k.dataset.rola===r);
+  kafle.forEach(function(k){ k.hidden=true; });
+  pas.forEach(function(k,i){
+   var ok = rozwin || i<PROG;
    k.hidden=!ok; if(ok) widoczne.push(k);
   });
-  if(pusto) pusto.hidden = widoczne.length>0;
+  if(pusto) pusto.hidden = pas.length>0;
+  if(wiecej){
+   var ukryte = pas.length - widoczne.length;
+   wiecej.hidden = ukryte<=0;
+   if(ukryte>0) wiecej.querySelector('button').textContent='Pokaż wszystkie ('+pas.length+')';
+  }
  };
- filtry.forEach(function(b){ b.addEventListener('click', function(){ filtruj(b.dataset.rola); }); });
+ if(wiecej) wiecej.querySelector('button').addEventListener('click', function(){
+  rozwin=true; filtruj(null);
+ });
+ filtry.forEach(function(b){ b.addEventListener('click', function(){ rozwin=false; filtruj(b.dataset.rola); }); });
+ filtruj('*');
  if(!lb) return;
  var obraz=lb.querySelector('img'), podpis=lb.querySelector('figcaption'),
      licz=lb.querySelector('.licz');
@@ -114,11 +137,14 @@ SKRYPT = """<script>
 </script>"""
 
 
-def sekcja(obiekt, tytul='Zdjęcia, rysunki i dokumenty'):
-    """Wszystkie materialy obiektu w jednej siatce, z filtrem po rodzaju."""
+def sekcja(obiekt, tytul='Zdjęcia, rysunki i dokumenty', osadzona=True,
+           podtytul='Przed i po, detale, rysunki i dokumenty z tej realizacji.'):
+    """Wszystkie materialy obiektu w jednej siatce, z filtrem po rodzaju.
+    Zwraca (tresc, lightbox+skrypt) - lightbox doklejamy na koncu strony,
+    zeby position:fixed nie wpadl w przeksztalcony kontener."""
     z = [x for x in obiekt.get('zdjecia', []) if x['rola'] in PROP]
     if len(z) < 2:
-        return ''
+        return '', ''
     z = sorted(z, key=lambda x: ([k for k, _, _ in ROLE].index(x['rola']),
                                  x.get('kolejnosc', 0), x['id']))
     ile = {}
@@ -151,8 +177,15 @@ def sekcja(obiekt, tytul='Zdjęcia, rysunki i dokumenty'):
           '<figure><img src="" alt=""><figcaption></figcaption>'
           '<p class="licz"></p></figure></div>')
 
-    return (f'<section class="szara"><div class="w"><div class="nag"><span class="m">Materiały</span>'
-            f'<h2>{tytul}</h2></div>'
-            f'<div class="gal">{filtry}<div class="gal-s">{kafle}</div>'
-            f'<p class="gal-pusto" hidden>Brak materiałów w tej kategorii.</p></div>'
-            f'</div></section>{lb}{SKRYPT}')
+    wiecej = ('<div class="gal-wiecej" hidden><button type="button">Pokaż wszystkie</button></div>'
+              if len(z) > 8 else '')
+    srodek = (f'<div class="gal">{filtry}<div class="gal-s">{kafle}</div>'
+              f'<p class="gal-pusto" hidden>Brak materiałów w tej kategorii.</p>{wiecej}</div>')
+    if osadzona:
+        tresc = (f'<section class="ob-gal" id="materialy"><h2>{tytul}</h2>'
+                 f'<p class="cicha">{podtytul}</p>{srodek}</section>')
+    else:
+        tresc = (f'<section class="szara"><div class="w">'
+                 f'<div class="nag"><span class="m">Materiały</span><h2>{tytul}</h2>'
+                 f'<p class="lead">{podtytul}</p></div>{srodek}</div></section>')
+    return tresc, lb + SKRYPT

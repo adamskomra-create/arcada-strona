@@ -983,13 +983,14 @@ def _nasz_okres(o):
     return p if p==k else f'{p} - {k}'
 
 def _galeria_obiektu(o):
-    """Wszystkie materialy obiektu w jednej sekcji, pod trescia strony."""
+    """Materialy obiektu tuz pod wstepem - dowod przed opowiescia.
+    Zwraca (tresc do kolumny, lightbox na koniec strony)."""
     try:
         import galeria
         return galeria.sekcja(o)
     except Exception as e:
         print('galeria pominieta:', e)
-        return ''
+        return '', ''
 
 def p_obiekt(o,i,ile):
     rys,podp=_rysunek(o)
@@ -1017,20 +1018,22 @@ def p_obiekt(o,i,ile):
           f'<p class="cicha">Budynek stoi dłużej niż my. Nasz remont to jeden z datowanych '
           f'wpisów w jego życiorysie - {_wpisow(n)} od {o["wpisy"][0]["data"]}.</p>'
           f'<div class="os">{_os(o)}</div></section>') if n else ''
+    gal,lb=_galeria_obiektu(o)
+    dok='' if gal else _dokumenty(o)
     sek=(f'<section class="ob-sek"><div class="w">'
          f'<nav class="ob-okruchy" aria-label="Ścieżka">'
          f'<a class="inl" href="index.html">Start</a><span>/</span>'
          f'<a class="inl" href="realizacje.html">Realizacje</a><span>/</span>'
          f'<span class="m">{o["tytul"]}</span></nav>'
          f'<div class="ob-ukl">'
-         f'<div class="ob-tresc">{lead}{plak}{rysunek}{hist}{_dokumenty(o)}</div>'
+         f'<div class="ob-tresc">{lead}{plak}{rysunek}{gal}{hist}{dok}</div>'
          f'<aside class="ob-dane" aria-label="Dane realizacji">'
          f'<h2 class="dane-tyt">Dane realizacji</h2>'
          f'<dl>{fakty}</dl>{_nawiguj(o)}'
          f'<p class="dane-nr">{i+1:02d} z {ile:02d}</p></aside>'
          f'</div></div></section>')
     return (blok('Realizacja',o['tytul'],o.get('podtytul') or '',cta=False,maly=True,
-                 obraz=f,podpis=''), sek+_galeria_obiektu(o))
+                 obraz=f,podpis=''), sek+lb)
 
 def p_obiekt_wariant(o,i,ile,w):
     """Ten sam obiekt w czterech układach - do wyboru."""
@@ -1053,7 +1056,8 @@ def p_obiekt_wariant(o,i,ile,w):
           f'<p class="cicha">Budynek stoi dłużej niż my. Nasz remont to jeden z datowanych '
           f'wpisów w jego życiorysie - {_wpisow(n)} od {o["wpisy"][0]["data"]}.</p>'
           f'<div class="os">{_os(o)}</div></section>') if n else ''
-    dok=_dokumenty(o)
+    gal,lb=_galeria_obiektu(o)
+    dok='' if gal else _dokumenty(o)
     okruchy=(f'<nav class="ob-okruchy" aria-label="Ścieżka">'
              f'<a class="inl" href="index.html">Start</a><span>/</span>'
              f'<a class="inl" href="realizacje.html">Realizacje</a><span>/</span>'
@@ -1065,7 +1069,7 @@ def p_obiekt_wariant(o,i,ile,w):
     if w=='b':
         sek=(f'<section class="ob-sek"><div class="w">{okruchy}'
              f'<div class="ob-ukl">{dane}'
-             f'<div class="ob-tresc">{lead}{plak}{rysunek}{hist}{dok}</div>'
+             f'<div class="ob-tresc">{lead}{plak}{rysunek}{gal}{hist}{dok}</div>'
              f'</div></div></section>')
     elif w=='c':
         okl=(f'<figure class="okladka"><img src="img/{f}" alt="{o["tytul"]}"></figure>'
@@ -1076,20 +1080,20 @@ def p_obiekt_wariant(o,i,ile,w):
               + '<a href="realizacje.html">Wszystkie realizacje</a></nav>')
         sek=(f'<section class="ob-sek"><div class="w">{okruchy}{okl}'
              f'<div class="ob-ukl">{spis}'
-             f'<div class="ob-tresc">{dane}{lead}{plak}{rysunek}{hist}{dok}</div>'
+             f'<div class="ob-tresc">{dane}{lead}{plak}{rysunek}{gal}{hist}{dok}</div>'
              f'</div></div></section>')
     elif w=='d':
         metr=(f'<div class="metryczka"><div class="mt-gl">Karta realizacji · '
               f'{i+1:02d} z {ile:02d}</div><dl>{fakty}</dl></div>')
         sek=(f'<section class="ob-sek"><div class="w">{okruchy}{metr}'
-             f'<div class="ob-ukl"><div class="ob-tresc">{lead}{plak}{rysunek}{hist}{dok}'
+             f'<div class="ob-ukl"><div class="ob-tresc">{lead}{plak}{rysunek}{gal}{hist}{dok}'
              f'</div></div></div></section>')
     else:
         sek=(f'<section class="ob-sek"><div class="w">{okruchy}'
-             f'<div class="ob-ukl"><div class="ob-tresc">{lead}{plak}{rysunek}{hist}{dok}</div>'
+             f'<div class="ob-ukl"><div class="ob-tresc">{lead}{plak}{rysunek}{gal}{hist}{dok}</div>'
              f'{dane}</div></div></section>')
     return (blok('Realizacja',o['tytul'],o.get('podtytul') or '',cta=False,maly=True,
-                 obraz=(None if w=='c' else f),podpis=''), sek+_galeria_obiektu(o))
+                 obraz=(None if w=='c' else f),podpis=''), sek+lb)
 
 def _opis_obiektu(o):
     """Opis pod wyniki wyszukiwania: co, gdzie, w jakim zakresie - 110-158 znakow."""
