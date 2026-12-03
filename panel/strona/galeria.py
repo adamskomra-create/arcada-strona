@@ -39,9 +39,9 @@ def css():
  background:#fff;padding:8px}}
 .gal-k figcaption{{display:block;padding:11px 14px 13px;font-size:13.5px;color:{MUT};
  line-height:1.4;background:#fff;font-family:inherit;letter-spacing:normal;text-transform:none;
- min-height:74px}}
+ min-height:80px}}
 .gal-k figcaption .txt{{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
- overflow:hidden}}
+ overflow:hidden;min-height:2.8em}}
 .gal-k .rola{{display:block;font-size:11px;letter-spacing:.09em;text-transform:uppercase;
  color:{ZIE};margin-bottom:4px}}
 .gal-pusto{{color:{MUT};font-size:15px;margin:0}}
