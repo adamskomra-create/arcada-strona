@@ -190,6 +190,7 @@ def _proces_sekcja():
     from uslugi_w import ikona as _ik
     return (f'<section class="szara"><div class="w"><div class="nag"><span class="m">Jak pracujemy</span>'
             f'<h2>Przebieg remontu zabytku krok po kroku</h2></div>'
+            f'{_p.mapka(ETAPY_Z_BAZY, _ik)}'
             f'<ol class="proc">{_p.sekcja(ETAPY_Z_BAZY, _ik)}</ol></div></section>')
 
 

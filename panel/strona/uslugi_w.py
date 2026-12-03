@@ -175,6 +175,7 @@ def _kroki():
     tresc = _p.sekcja(ETAPY_Z_BAZY, ikona)
     return (f'<section class="szara"><div class="w"><div class="nag"><span class="m">Jak pracujemy</span>'
             f'<h2>Przebieg remontu zabytku krok po kroku</h2></div>'
+            f'{_p.mapka(ETAPY_Z_BAZY, ikona)}'
             f'<ol class="proc">{tresc}</ol></div></section>')
 
 

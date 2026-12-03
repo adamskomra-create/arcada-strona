@@ -42,6 +42,24 @@ def css():
 .proc-meta span{{font-size:13px;border:1px solid {LIN};border-radius:999px;padding:5px 13px;
  color:{MUT};background:{SZA}}}
 .proc-meta span b{{color:{INK};font-weight:500}}
+.proc-mapka{{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:30px 0 8px}}
+.proc-kaf{{display:flex;flex-direction:column;gap:10px;padding:16px 16px 18px;border-radius:14px;
+ border:1px solid {LIN};background:#fff;text-decoration:none;color:{INK};position:relative;
+ min-height:0;transition:border-color .18s,transform .18s}}
+.proc-kaf:hover{{border-color:{ZIE};transform:translateY(-2px)}}
+.proc-kaf .ki{{width:38px;height:38px;border-radius:11px;background:{ZIE};color:{KREM};
+ display:inline-flex;align-items:center;justify-content:center;flex:none}}
+.proc-kaf.po .ki{{background:{ZIED}}}
+.proc-kaf b{{font-size:14.5px;font-weight:500;line-height:1.3}}
+.proc-kaf i{{position:absolute;top:12px;right:14px;font-style:normal;font-size:12px;
+ color:{MUT};font-variant-numeric:tabular-nums}}
+.proc-legenda{{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:13.5px;color:{MUT}}}
+.proc-legenda span{{display:inline-flex;align-items:center;gap:8px}}
+.proc-legenda u{{width:11px;height:11px;border-radius:4px;display:inline-block;text-decoration:none}}
+.proc-et{{scroll-margin-top:90px}}
+@media(max-width:760px){{.proc-mapka{{grid-template-columns:repeat(2,1fr);gap:10px}}
+ .proc-kaf{{padding:14px}} .proc-kaf .ki{{width:34px;height:34px;border-radius:10px}}
+ .proc-kaf b{{font-size:13.5px}}}}
 @media(max-width:620px){{
  .proc-et{{grid-template-columns:48px 1fr;gap:16px}}
  .proc-et::before{{left:23px;top:50px}}
@@ -79,7 +97,7 @@ def sekcja(etapy=None, ikona=None):
             if e.get('kto'):
                 meta += f'<span><b>Wy:</b> {e["kto"]}</span>'
             pod = f'<p class="proc-pod">{e["podtytul"]}</p>' if e.get('podtytul') else ''
-            w += (f'<li class="proc-et"><span class="proc-ik">{ikona(e.get("ikona") or "dom", 28)}'
+            w += (f'<li class="proc-et" id="etap-{poz}"><span class="proc-ik">{ikona(e.get("ikona") or "dom", 28)}'
                   f'<span class="proc-nr">{poz}</span></span>'
                   f'<div class="proc-tr"><h4>{e["tytul"]}</h4>{pod}'
                   f'<p class="o">{e.get("opis","")}</p>'
@@ -94,3 +112,28 @@ def sekcja(etapy=None, ikona=None):
               f'<div class="proc-tr"><h4>{e["tytul"]}</h4>'
               f'<p class="o">{e.get("opis","")}</p></div></li>')
     return w
+
+
+def mapka(etapy=None, ikona=None):
+    """Skrot calego procesu w kafelkach. Klikniecie skacze do opisu etapu nizej."""
+    et = [e for e in (etapy or _awaryjne()) if e.get('widoczny', 1)]
+    if len(et) < 3:
+        return ''
+    if ikona is None:
+        try:
+            from uslugi_w import ikona as _ik
+            ikona = _ik
+        except Exception:
+            return ''
+    znane = [k for k, _, _ in FAZY]
+    upor = [e for k, _, _ in FAZY for e in et if (e.get('faza') or 'realizacja') == k]
+    upor += [e for e in et if (e.get('faza') or 'realizacja') not in znane]
+    kafle = ''
+    for i, e in enumerate(upor, 1):
+        po = ' po' if (e.get('faza') or 'realizacja') != 'przygotowanie' else ''
+        kafle += (f'<a class="proc-kaf{po}" href="#etap-{i}"><i>{i:02d}</i>'
+                  f'<span class="ki">{ikona(e.get("ikona") or "dom", 21)}</span>'
+                  f'<b>{e["tytul"]}</b></a>')
+    leg = (f'<div class="proc-legenda"><span><u style="background:{ZIE}"></u>Przed umową</span>'
+           f'<span><u style="background:{ZIED}"></u>Po umowie</span></div>')
+    return f'<div class="proc-mapka">{kafle}</div>{leg}'
