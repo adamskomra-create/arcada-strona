@@ -186,11 +186,18 @@ f'''<section><div class="w">
 def p_uslugi():
     gr=''
     for g,items in USL:
-        poz=''.join(f'<div style="border-top:1px solid {LIN};padding:22px 0"><h3>{t}</h3><p class="cicha" style="margin-top:6px;max-width:46em">{d}</p></div>' for t,d in items)
+        def _poz(t,d):
+            lk=USL_LINKI.get(t)
+            dop=(f' <a class="inl" href="{lk[0]}">{lk[1]}</a>' if lk else '')
+            return (f'<div style="border-top:1px solid {LIN};padding:22px 0"><h3>{t}</h3>'
+                    f'<p class="cicha" style="margin-top:6px;max-width:46em">{d}{dop}</p></div>')
+        poz=''.join(_poz(t,d) for t,d in items)
         gr+=f'<div style="margin-top:46px"><span class="m">{g}</span>{poz}<div style="border-top:1px solid {LIN}"></div></div>'
-    return (blok('Zakres','Od oględzin przed zakupem po rozliczenie dotacji',
-                 'Możemy poprowadzić całość albo wejść tylko na wybranym etapie.',cta=False,maly=True),
-f'''<section><div class="w"><div class="nag" style="margin-bottom:24px"><h2>Co robimy</h2></div>{gr}
+    return (blok('Zakres','Remont zabytku: od oględzin przed zakupem po rozliczenie dotacji',
+                 'Ekspertyza, inwentaryzacja, pozwolenie konserwatorskie, dofinansowanie, projekt '
+                 'i wykonawstwo. Możemy poprowadzić całość albo wejść tylko na wybranym etapie.',
+                 cta=False,maly=True),
+f'''<section><div class="w"><div class="nag" style="margin-bottom:24px"><h2>Zakres usług przy remoncie zabytku</h2></div>{gr}
 <p class="cicha" style="margin-top:34px;max-width:62ch">Jak wyglądają poszczególne etapy od strony formalnej, opisaliśmy w
 <a class="inl" href="poradnik-pozwolenie-konserwatorskie.html">tekście o pozwoleniu konserwatorskim</a> i w
 <a class="inl" href="poradnik-material-w-zabytku.html">tekście o doborze materiałów</a>.</p>
@@ -200,7 +207,11 @@ f'''<section><div class="w"><div class="nag" style="margin-bottom:24px"><h2>Co r
 <div class="nag"><span class="m">Jak pracujemy</span><h2>Pięć kroków, zawsze w tej samej kolejności</h2></div>
 <ol style="margin-top:34px;max-width:52em">'''
 +''.join(f'<li style="display:grid;grid-template-columns:46px 1fr;gap:20px;border-top:1px solid {LIN};padding:22px 0"><span class="m">{i+1:02d}</span><div><h3>{t}</h3><p class="cicha" style="margin-top:5px">{d}</p></div></li>' for i,(t,d) in enumerate(KROKI))
-+'</ol></div></section>')
++'</ol></div></section>'
++'<section><div class="w"><div class="nag"><span class="m">Pytania</span>'
+ '<h2>O co pytacie najczęściej</h2></div><div style="margin-top:30px;max-width:62em">'
++''.join(f'<details><summary>{q}</summary><p>{o}</p></details>' for q,o in USL_FAQ)
++'</div></div></section>')
 
 # ---------------- DOFINANSOWANIA ----------------
 DOT_FAQ=[
@@ -555,7 +566,7 @@ def zbuduj_pliki(out=None):
   os.makedirs(out,exist_ok=True)
   PG=[('index.html','Remonty zabytków w całej Polsce · Arcada Concept','Remontujemy tylko zabytki. Pomiar, dokumentacja, pozwolenia konserwatorskie, dofinansowania i roboty budowlane. Cała Polska.',p_start),
       ('realizacje.html','Realizacje - remonty zabytków · Arcada Concept','Portfolio: kaplica cmentarna z kryptą w Kościelcu, zakres prac, inwestor, wartość kontraktu i poświadczenie odbioru.',p_realizacje),
-      ('uslugi.html','Usługi: ekspertyza, dokumentacja, roboty · Arcada','Ekspertyza przed zakupem, inwentaryzacja, formalności z konserwatorem, projekt, roboty budowlane i nadzór autorski.',p_uslugi),
+      ('uslugi.html','Remont zabytków: ekspertyza, pozwolenia, roboty · Arcada','Ekspertyza przed zakupem zabytku, inwentaryzacja 3D, pozwolenie konserwatorskie, wnioski o dotacje, projekt i wykonawstwo. Remont zabytków w całej Polsce.',p_uslugi),
       ('dofinansowania.html','Dofinansowania na remont zabytku · Arcada Concept','Program ministra, dotacja wojewódzkiego konserwatora, środki gminy. Co robimy my, czego potrzebujemy od Was.',p_dot),
       ('zespol.html','Architekci konserwatorscy · Arcada Concept','Dwóch architektów, obaj współwłaściciele. Projekt prowadzi osoba, z którą rozmawiacie - nie przekazujemy sprawy dalej. Remonty zabytków w całej Polsce.',p_zespol),
       ('poradnik.html','Poradnik: remonty zabytków · Arcada Concept','Sześć tekstów o kosztach, formalnościach i materiałach w remoncie zabytku. Co decyduje o cenie i o tym, czy urząd wyda zgodę.',p_poradnik),
@@ -596,7 +607,11 @@ def zbuduj_pliki(out=None):
              "name":"Usługi Arcada Concept","numberOfItems":len(usl),
              "itemListElement":[{"@type":"ListItem","position":k+1,"item":u}
                                 for k,u in enumerate(usl)]}
-      dd='<script type="application/ld+json">'+_json.dumps(lista,ensure_ascii=False)+'</script>'
+      fq={"@context":"https://schema.org","@type":"FAQPage",
+          "mainEntity":[{"@type":"Question","name":q,
+            "acceptedAnswer":{"@type":"Answer","text":o}} for q,o in USL_FAQ]}
+      dd=('<script type="application/ld+json">'+_json.dumps(lista,ensure_ascii=False)+'</script>'
+          '<script type="application/ld+json">'+_json.dumps(fq,ensure_ascii=False)+'</script>')
     elif fn=='dofinansowania.html':
       faq={"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
             {"@type":"Question","name":q,
@@ -678,6 +693,13 @@ def zbuduj_pliki(out=None):
     n+=1
   except Exception as e:
     print('podglad pominiety:',e)
+  # narzedzie robocze: wybor wariantow
+  try:
+    from wybor import zbuduj as _wybor
+    open(f'{out}/wybor.html','w',encoding='utf-8').write(_wybor())
+    n+=1
+  except Exception as e:
+    print('wybor pominiety:',e)
   # cztery uklady strony obiektu do wyboru
   if OBIEKTY_Z_BAZY:
     try:

@@ -35,31 +35,31 @@ IKONY = {
 
 # przypisanie ikony do pozycji z USL
 IK = {
- 'Ekspertyza przed zakupem': 'lupa',
- 'Inwentaryzacja i pomiar': 'pomiar',
- 'Formalności z konserwatorem': 'pieczec',
- 'Dofinansowania': 'moneta',
- 'Projekt budowlany i wykonawczy': 'rysunek',
- 'Roboty budowlane': 'mur',
- 'Obsługa inwestorska': 'teczka',
- 'Nadzór autorski': 'oko',
+ 'Ekspertyza techniczna przed zakupem zabytku': 'lupa',
+ 'Inwentaryzacja architektoniczna i skanowanie 3D': 'pomiar',
+ 'Pozwolenie konserwatorskie i uzgodnienia': 'pieczec',
+ 'Wnioski o dofinansowanie remontu zabytku': 'moneta',
+ 'Projekt budowlany i wykonawczy zabytku': 'rysunek',
+ 'Roboty budowlane i renowacja zabytku': 'mur',
+ 'Obsługa inwestorska i prowadzenie budowy': 'teczka',
+ 'Nadzór autorski i odbiór z konserwatorem': 'oko',
 }
-IK_GRUP = {'Przed zakupem': 'lupa', 'Papiery i pieniądze': 'pieczec', 'Budowa': 'mur'}
+IK_GRUP = {'Przed zakupem zabytku': 'lupa', 'Dokumentacja, pozwolenia i dotacje': 'pieczec', 'Remont i nadzór': 'mur'}
 
 # jedno zdanie korzysci pod kazda pozycja - co klient z tego ma
 ZYSK = {
- 'Ekspertyza przed zakupem': 'Wiecie, ile realnie kosztuje ten budynek, zanim podpiszecie akt.',
- 'Inwentaryzacja i pomiar': 'Każdy wymiar zmierzony, żaden zgadnięty. Podkład pod projekt i kosztorys.',
- 'Formalności z konserwatorem': 'Nie piszecie ani jednego pisma do urzędu.',
- 'Dofinansowania': 'Sprawdzamy wszystkie ścieżki i pilnujemy terminów naborów.',
- 'Projekt budowlany i wykonawczy': 'Projekt na tyle szczegółowy, że konserwator nie wzywa do uzupełnień.',
- 'Roboty budowlane': 'Jeden wykonawca od muru po żeliwo, bez zrzucania się na podwykonawców.',
- 'Obsługa inwestorska': 'Jeden telefon zamiast pięciu. Ktoś to spina za Was.',
- 'Nadzór autorski': 'Dotacja rozliczona, odbiór podpisany, dokumentacja komplet.',
+ 'Ekspertyza techniczna przed zakupem zabytku': 'Wiecie, ile realnie kosztuje ten budynek, zanim podpiszecie akt.',
+ 'Inwentaryzacja architektoniczna i skanowanie 3D': 'Każdy wymiar zmierzony, żaden zgadnięty. Podkład pod projekt i kosztorys.',
+ 'Pozwolenie konserwatorskie i uzgodnienia': 'Nie piszecie ani jednego pisma do urzędu.',
+ 'Wnioski o dofinansowanie remontu zabytku': 'Sprawdzamy wszystkie ścieżki i pilnujemy terminów naborów.',
+ 'Projekt budowlany i wykonawczy zabytku': 'Projekt na tyle szczegółowy, że konserwator nie wzywa do uzupełnień.',
+ 'Roboty budowlane i renowacja zabytku': 'Jeden wykonawca od muru po żeliwo, bez zrzucania się na podwykonawców.',
+ 'Obsługa inwestorska i prowadzenie budowy': 'Jeden telefon zamiast pięciu. Ktoś to spina za Was.',
+ 'Nadzór autorski i odbiór z konserwatorem': 'Dotacja rozliczona, odbiór podpisany, dokumentacja komplet.',
 }
 
 
-def ikona(k, rozm=24, grubosc=1.5):
+def ikona(k, rozm=24, grubosc=2.1):
     d = IKONY.get(k, IKONY['dom'])
     return (f'<svg viewBox="0 0 24 24" width="{rozm}" height="{rozm}" fill="none" '
             f'stroke="currentColor" stroke-width="{grubosc}" stroke-linecap="round" '
@@ -88,14 +88,14 @@ main > section:first-of-type{{padding-top:48px}}
 .kaf-gr{{margin-top:54px}}
 .kaf-gr:first-child{{margin-top:0}}
 .kaf-nag{{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid {LIN}}}
-.kaf-nag .ik{{width:34px;height:34px;background:{SZA};color:{ZIE}}}
+.kaf-nag .ik{{width:38px;height:38px;background:#E2EDE7;color:{ZIED}}}
 .kaf-nag h2{{font-size:19px;letter-spacing:.01em}}
 .kaf-siat{{display:grid;grid-template-columns:repeat(auto-fit,minmax(286px,1fr));gap:16px;margin-top:20px}}
 .kaf{{background:#fff;border:1px solid {LIN};border-radius:14px;padding:24px 24px 22px;
  display:flex;flex-direction:column;transition:transform .18s,border-color .18s,box-shadow .18s}}
 .kaf:hover{{transform:translateY(-3px);border-color:{ZIE};box-shadow:0 10px 26px rgba(18,22,21,.07)}}
-.kaf .ik{{width:46px;height:46px;background:{SZA};color:{ZIE};margin-bottom:16px}}
-.kaf:hover .ik{{background:{ZIE};color:{KREM};transform:scale(1.05)}}
+.kaf .ik{{width:54px;height:54px;background:{ZIE};color:{KREM};margin-bottom:16px;box-shadow:0 6px 16px rgba(31,92,74,.22)}}
+.kaf:hover .ik{{background:{ZIED};color:#fff;transform:scale(1.06)}}
 .kaf h3{{font-size:17.5px;line-height:1.3}}
 .kaf p{{color:{MUT};font-size:14.5px;line-height:1.55;margin-top:8px}}
 .kaf .zysk{{margin-top:auto;padding-top:14px;color:{ZIE};font-size:13.5px;line-height:1.45;
@@ -116,8 +116,8 @@ main > section:first-of-type{{padding-top:48px}}
  padding:20px 20px 20px 16px;margin-top:14px;border-radius:12px;
  border:1px solid transparent;transition:background .18s,border-color .18s}}
 .sc-poz:hover{{background:#fff;border-color:{LIN}}}
-.sc-poz .ik{{width:44px;height:44px;background:{SZA};color:{ZIE}}}
-.sc-poz:hover .ik{{background:{ZIE};color:{KREM}}}
+.sc-poz .ik{{width:52px;height:52px;background:{ZIE};color:{KREM};box-shadow:0 6px 16px rgba(31,92,74,.22)}}
+.sc-poz:hover .ik{{background:{ZIED};color:#fff}}
 .sc-poz h3{{font-size:17px}}
 .sc-poz p{{color:{MUT};font-size:14.5px;line-height:1.55;margin-top:6px;max-width:46em}}
 .sc-poz .zysk{{color:{ZIE};font-size:13.5px;margin-top:9px;max-height:0;opacity:0;overflow:hidden;
@@ -130,8 +130,8 @@ main > section:first-of-type{{padding-top:48px}}
  padding:26px 24px 22px;position:relative;overflow:hidden;
  transition:transform .18s,box-shadow .18s}}
 .we:hover{{transform:translateY(-4px);box-shadow:0 14px 34px rgba(18,22,21,.2)}}
-.we .ik{{width:46px;height:46px;background:rgba(242,245,243,.12);color:{KREM};margin-bottom:18px}}
-.we:hover .ik{{background:{KREM};color:{ZIED}}}
+.we .ik{{width:54px;height:54px;background:{KREM};color:{ZIED};margin-bottom:18px}}
+.we:hover .ik{{background:#fff;color:{ZIED};transform:scale(1.06)}}
 .we h2{{color:{KREM};font-size:18px;line-height:1.28;letter-spacing:0}}
 .we p{{color:rgba(242,245,243,.72);font-size:14px;line-height:1.5;margin-top:8px}}
 .we .idz{{display:flex;align-items:center;gap:7px;color:{KREM};font-size:13.5px;margin-top:16px;
@@ -140,8 +140,8 @@ main > section:first-of-type{{padding-top:48px}}
 .us-row{{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:18px;align-items:center;
  padding:19px 0;border-top:1px solid {LIN};transition:padding-left .18s}}
 .us-row:hover{{padding-left:8px}}
-.us-row .ik{{width:40px;height:40px;background:{SZA};color:{ZIE}}}
-.us-row:hover .ik{{background:{ZIE};color:{KREM}}}
+.us-row .ik{{width:46px;height:46px;background:{ZIE};color:{KREM}}}
+.us-row:hover .ik{{background:{ZIED};color:#fff}}
 .us-row h3{{font-size:16.5px}}
 .us-row p{{color:{MUT};font-size:14px;line-height:1.5;margin-top:4px}}
 .us-row .zysk{{color:{ZIE};font-size:13px;text-align:right;max-width:19em;line-height:1.4}}
@@ -193,14 +193,14 @@ def wariant_a():
     for g, items in USL:
         kafle = ''
         for t, d in items:
-            kafle += (f'<article class="kaf wej"><span class="ik">{ikona(IK[t], 24)}</span>'
+            kafle += (f'<article class="kaf wej"><span class="ik">{ikona(IK[t], 28)}</span>'
                       f'<h3>{t}</h3><p>{d}</p>'
-                      f'<p class="zysk">{ikona("strzalka", 16)}<span>{ZYSK[t]}</span></p></article>')
-        gr += (f'<div class="kaf-gr"><div class="kaf-nag"><span class="ik">{ikona(IK_GRUP[g], 19)}</span>'
+                      f'<p class="zysk">{ikona("strzalka", 17)}<span>{ZYSK[t]}</span></p></article>')
+        gr += (f'<div class="kaf-gr"><div class="kaf-nag"><span class="ik">{ikona(IK_GRUP[g], 22)}</span>'
                f'<h2>{g}</h2></div><div class="kaf-siat">{kafle}</div></div>')
-    return (blok('Zakres', 'Osiem rzeczy, które robimy przy zabytku',
-                 'Możecie wziąć całość albo jeden element. Przy każdej pozycji piszemy, '
-                 'co z niej realnie macie.', cta=False, maly=True),
+    return (blok('Zakres', 'Remont zabytku - osiem usług w jednym miejscu',
+                 'Ekspertyza, inwentaryzacja, pozwolenie konserwatorskie, dotacje, projekt '
+                 'i wykonawstwo. Możecie wziąć całość albo jeden element.', cta=False, maly=True),
             css() + f'<section><div class="w">{gr}</div></section>' + _cta() + _kroki()
             + pasek('a') + SKRYPT)
 
@@ -223,14 +223,15 @@ def wariant_b():
         tyt, opis = ETAPY[i]
         poz = ''
         for t, d in items:
-            poz += (f'<div class="sc-poz wej"><span class="ik">{ikona(IK[t], 23)}</span>'
+            poz += (f'<div class="sc-poz wej"><span class="ik">{ikona(IK[t], 26)}</span>'
                     f'<div><h3>{t}</h3><p>{d}</p>'
                     f'<p class="zysk">{ZYSK[t]}</p></div></div>')
         sek += (f'<div class="sc-et"><span class="nr">{i+1:02d}</span>'
                 f'<h2>{tyt}</h2><p>{opis}</p>{poz}</div>')
-    return (blok('Zakres', 'Droga od pierwszych oględzin do rozliczonej dotacji',
-                 'Trzy etapy, osiem usług. Wchodzimy na każdym z nich albo prowadzimy całość.',
-                 cta=False, maly=True),
+    return (blok('Zakres', 'Remont zabytku krok po kroku: od oględzin do rozliczonej dotacji',
+                 'Trzy etapy, osiem usług - od ekspertyzy przed zakupem, przez pozwolenie '
+                 'konserwatorskie i dofinansowanie, po odbiór. Wchodzimy na każdym z nich '
+                 'albo prowadzimy całość.', cta=False, maly=True),
             css() + f'<section><div class="w"><div class="sc">{sek}</div></div></section>'
             + _cta() + _kroki() + pasek('b') + SKRYPT)
 
@@ -260,24 +261,24 @@ def _kotwica(g):
 
 def wariant_c():
     we = ''.join(
-        f'<a class="we wej" href="{cel}"><span class="ik">{ikona(ik, 23)}</span>'
+        f'<a class="we wej" href="{cel}"><span class="ik">{ikona(ik, 27)}</span>'
         f'<h2>{tyt}</h2><p>{op}</p>'
-        f'<span class="idz">{akcja} {ikona("strzalka", 15)}</span></a>'
+        f'<span class="idz">{akcja} {ikona("strzalka", 16)}</span></a>'
         for ik, tyt, op, akcja, cel in WEJSCIA)
     gr = ''
     for g, items in USL:
         poz = ''.join(
-            f'<div class="us-row wej"><span class="ik">{ikona(IK[t], 21)}</span>'
+            f'<div class="us-row wej"><span class="ik">{ikona(IK[t], 24)}</span>'
             f'<div><h3>{t}</h3><p>{d}</p></div>'
             f'<p class="zysk">{ZYSK[t]}</p></div>' for t, d in items)
         gr += (f'<div id="{_kotwica(g)}" style="margin-top:50px;scroll-margin-top:90px">'
-               f'<div class="kaf-nag"><span class="ik">{ikona(IK_GRUP[g], 19)}</span>'
+               f'<div class="kaf-nag"><span class="ik">{ikona(IK_GRUP[g], 22)}</span>'
                f'<h2>{g}</h2></div>{poz}'
                f'<div style="border-top:1px solid {LIN}"></div></div>')
-    return (blok('Zakres', 'Powiedzcie, w którym miejscu jesteście',
-                 'Każda z czterech sytuacji prowadzi do innego pierwszego kroku. '
-                 'Niżej pełny zakres, gdybyście woleli przejrzeć wszystko.',
-                 cta=False, maly=True),
+    return (blok('Zakres', 'Remont zabytku - od czego zacząć',
+                 'Cztery sytuacje, w których się do nas zgłaszacie, i pierwszy krok dla każdej. '
+                 'Niżej pełny zakres: ekspertyza, inwentaryzacja, pozwolenie konserwatorskie, '
+                 'dotacje, projekt i wykonawstwo.', cta=False, maly=True),
             css()
             + f'<section><div class="w"><div class="we-siat" style="margin-top:0">{we}</div></div></section>'
             + f'<section class="szara"><div class="w"><div class="nag"><h2>Pełny zakres</h2></div>'
