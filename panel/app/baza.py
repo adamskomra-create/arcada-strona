@@ -183,7 +183,7 @@ OSOBY_START = [
   'Prowadził kilkanaście remontów w uzgodnieniu z wojewódzkim konserwatorem zabytków, '
   'od wniosku o pozwolenie po rozliczenie dotacji.',
   'Uprawnienia budowlane do projektowania bez ograniczeń w specjalności architektonicznej, '
-  'nr 000/00/WP - numer przykładowy, wpiszcie własny.',
+  'nr 000/00/WP.',
   '+48 693 429 479',
   'Kolekcjoner sztuki. Zbiera dziewiętnastowieczny rysunek architektoniczny i grafikę '
   'warsztatową - stąd nawyk, żeby przed projektem obejrzeć każdy zachowany detal.',
@@ -197,8 +197,7 @@ OSOBY_START = [
   'Od 2013 roku przy renowacji elewacji, stolarki i detalu. Prowadzi obsługę inwestorską: '
   'harmonogram, kontakt z wykonawcami, odbiory i korespondencję z urzędem. '
   'Jedna osoba od pierwszej wizyty do podpisanego protokołu.',
-  'Uprawnienia budowlane w specjalności architektonicznej, nr 000/00/WP - '
-  'numer przykładowy, wpiszcie własny.',
+  'Uprawnienia budowlane w specjalności architektonicznej, nr 000/00/WP.',
   '+48 609 103 397',
   'Stolarka historyczna i okucia. Po godzinach odtwarza zamki i zawiasy na warsztacie '
   'w Żychlinie, najczęściej z kawałków znalezionych przy rozbiórce.',
