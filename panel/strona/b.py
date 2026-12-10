@@ -192,12 +192,14 @@ body.bez-podgladu .pg-start{{display:none}}
 /* --- architekci: klikniecie rozwija panel z informacjami --- */
 .zesp{{display:grid;grid-template-columns:1fr;gap:34px;align-items:start;transition:grid-template-columns .3s}}
 .zesp-karty{{display:grid;grid-template-columns:1fr 1fr;gap:28px;max-width:840px}}
-.arch{{display:block;width:100%;text-align:left;padding:0;background:#fff;color:{INK};
+.arch{{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;text-align:left;padding:0;background:#fff;color:{INK};
  border:1px solid {LIN};border-radius:18px;overflow:hidden;cursor:pointer;font:inherit;
  transition:border-color .18s,box-shadow .18s}}
 .arch:hover{{border-color:#BFD2C8;box-shadow:0 10px 28px rgba(18,22,21,.07)}}
 .arch.akt{{border-color:{ZIE};order:-1}}
-.arch-tr{{padding:22px 24px 24px}}
+.arch-tr{{padding:22px 24px 24px;flex:1 1 auto;display:flex;flex-direction:column}}
+.arch .portret{{flex:0 0 auto}}
+.arch-wiecej{{margin-top:auto;padding-top:14px}}
 .arch-tr h2.arch-h{{font-size:20px;letter-spacing:-.01em}}
 .arch-tr .m{{margin-top:6px}}
 .arch-dl{{margin-top:18px;font-size:14.5px;display:grid;grid-template-columns:112px 1fr;gap:9px 14px}}
