@@ -100,9 +100,6 @@ f'''<section><div class="w">
 <section><div class="w">
 <div class="nag"><span class="m">Pomiar</span><h2>Każdy wymiar jest zmierzony, żaden nie jest zgadnięty</h2>
 <p class="lead">Elewacje, dach i teren mierzymy dronem DJI Matrice 4E. Wnętrza, krypty i sklepienia skanerem FARO Focus 70. Z obu źródeł powstaje jeden model obiektu, na którym opieramy projekt i kosztorys.</p></div>
-<div class="g2" style="max-width:860px">
-<div class="boks"><div style="aspect-ratio:4/3"><img src="img/ilustracja-dron-pomiarowy-izometria-1024.webp" alt="Dron pomiarowy nad obiektem" loading="lazy" style="object-fit:contain"></div><p class="m" style="margin-top:12px">Dron · elewacje, dach, teren</p></div>
-<div class="boks"><div style="aspect-ratio:4/3"><img src="img/ilustracja-skaner-laserowy-na-statywie-1024.webp" alt="Skaner laserowy na statywie" loading="lazy" style="object-fit:contain"></div><p class="m" style="margin-top:12px">Skaner · wnętrza, krypty, sklepienia</p></div></div>
 </div></section>
 
 ''' + _sekcja_uslug(w) + _proces_zajawka() + _sekcja_pytan() + f'''
