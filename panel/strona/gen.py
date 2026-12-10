@@ -458,8 +458,7 @@ def p_zespol():
     dane=[]
     for i,(n,rola,w,d,u,tel) in enumerate(ZESP):
         inf=ZINFO.get(n,{})
-        plak=('<p class="plakietka-demo">dane przykładowe · do zastąpienia</p>'
-              if n in DEMO else '')
+        plak=''
         kar+=(f'<button class="arch" type="button" data-k="{i}" aria-expanded="false" aria-controls="zinfo">'
               f'{_kadr(n,i)}<div class="arch-tr"><h2 class="arch-h">{n}</h2><p class="m">{rola}</p>{plak}'
               f'<dl class="arch-dl"><dt>Wykształcenie</dt><dd>{w}</dd>'
@@ -476,7 +475,7 @@ def p_zespol():
 f"""<section><div class="w">
 <div class="zesp" id="zesp"><div class="zesp-karty">{kar}</div>
 <div class="zesp-info" id="zinfo" hidden></div></div>
-<p class="cicha" style="margin-top:20px">{'Treść obu wizytówek jest przykładowa - podmieniacie ją w panelu. Numerów uprawnień celowo nie wpisaliśmy: to jedyna informacja, którą klient sprawdza w rejestrze, więc musi pochodzić od Was.' if DEMO else 'Pola w nawiasach uzupełniamy po otrzymaniu danych od Was.'}</p>
+<p class="cicha" style="margin-top:20px">{'Treść wizytówek jest przykładowa - podmieniacie ją w panelu. Numery uprawnień wpiszcie własne.' if DEMO else 'Pola w nawiasach uzupełniamy po otrzymaniu danych od Was.'}</p>
 <script type="application/json" id="zdane">{json.dumps(dane,ensure_ascii=False)}</script>
 </div></section>
 <section class="szara"><div class="w">
