@@ -423,7 +423,8 @@ def _zespol_zrodlo():
         info[n]={'zaint':o.get('zainteresowania') or stary.get('zaint',''),
                  'foto':None,'podpis':'',
                  'prace':o.get('prace') or stary.get('prace',''),
-                 'ciek':o.get('ciekawostka') or ''}
+                 'ciek':o.get('ciekawostka') or '',
+                 'portret':o.get('portret') or ''}
         if o.get('demo'): demo.add(n)
     return lista, info, demo
 
@@ -431,6 +432,10 @@ def p_zespol():
     import json
     ZESP, ZINFO, DEMO = _zespol_zrodlo()
     def _kadr(n,i=0):
+        pl=(ZINFO.get(n) or {}).get('portret')
+        if pl:
+            return (f'<div class="portret szkic-rys">'
+                    f'<img src="img/{pl}" alt="Szkic portretu - {n}" loading="lazy"></div>')
         """Szkic postaci zamiast zdjecia - ten sam jezyk graficzny co logo.
         Dwa warianty, zeby karty nie byly identyczne."""
         if i % 2:

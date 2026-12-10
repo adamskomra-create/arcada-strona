@@ -190,7 +190,8 @@ OSOBY_START = [
   'Kaplica cmentarna z kryptą w Kościelcu - projekt i prowadzenie robót.\n'
   'Dwór w Lipowcu Starym - dokumentacja konserwatorska i wniosek o dotację.',
   'Prowadzi archiwum odcisków profili: przed skuciem tynku zdejmuje formę z każdego gzymsu. '
-  'Dzięki temu profil da się odtworzyć nawet wtedy, gdy oryginał rozsypie się przy demontażu.'),
+  'Dzięki temu profil da się odtworzyć nawet wtedy, gdy oryginał rozsypie się przy demontażu.',
+  'szkic-hubert.webp'),
  ('Maciej Bartkowiak', 'Architekt · współwłaściciel',
   'Politechnika Poznańska, Wydział Architektury - magister inżynier architekt. '
   'Kurs rzemiosła budowlanego przy renowacji stolarki historycznej.',
@@ -204,7 +205,8 @@ OSOBY_START = [
   'Kamienica przy Garbarskiej 14 - obsługa inwestorska i nadzór nad sztukaterią.\n'
   'Wieża ciśnień w Rudnie - renowacja żeliwa i stolarki.',
   'Potrafi odtworzyć profil ramy okiennej z odcisku pozostawionego w tynku, kiedy '
-  'oryginalne okno nie dotrwało. Konserwator dostaje rysunek z dowodem, a nie z domysłem.'),
+  'oryginalne okno nie dotrwało. Konserwator dostaje rysunek z dowodem, a nie z domysłem.',
+  'szkic-maciej.webp'),
 ]
 
 def zasiej_osoby(db):
@@ -216,16 +218,16 @@ def zasiej_osoby(db):
     ktora klient sprawdza w publicznym rejestrze."""
     ile = 0
     pusta = db.execute('SELECT COUNT(*) FROM osoba').fetchone()[0] == 0
-    for i, (im, ro, wy, do, up, tel, za, pr, ci) in enumerate(OSOBY_START):
+    for i, (im, ro, wy, do, up, tel, za, pr, ci, po) in enumerate(OSOBY_START):
         r = db.execute('SELECT id,wyksztalcenie,doswiadczenie,uprawnienia FROM osoba '
                        'WHERE imie=?', (im,)).fetchone()
         if r is None:
             if not pusta:
                 continue          # ktos prowadzi wlasny zespol - nie doklejamy sie
             db.execute('INSERT INTO osoba(imie,rola,wyksztalcenie,doswiadczenie,uprawnienia,'
-                       'telefon,zainteresowania,prace,ciekawostka,kolejnosc,demo) '
-                       'VALUES(?,?,?,?,?,?,?,?,?,?,1)',
-                       (im, ro, wy, do, up, tel, za, pr, ci, i))
+                       'telefon,zainteresowania,prace,ciekawostka,portret,kolejnosc,demo) '
+                       'VALUES(?,?,?,?,?,?,?,?,?,?,?,1)',
+                       (im, ro, wy, do, up, tel, za, pr, ci, po, i))
             ile += 1
         elif not (r['wyksztalcenie'] or r['doswiadczenie'] or r['uprawnienia']):
             db.execute('UPDATE osoba SET rola=COALESCE(NULLIF(rola,""),?),wyksztalcenie=?,'
@@ -233,8 +235,9 @@ def zasiej_osoby(db):
                        'telefon=COALESCE(NULLIF(telefon,""),?),'
                        'zainteresowania=COALESCE(NULLIF(zainteresowania,""),?),'
                        'prace=COALESCE(NULLIF(prace,""),?),'
-                       'ciekawostka=COALESCE(NULLIF(ciekawostka,""),?),demo=1 WHERE id=?',
-                       (ro, wy, do, up, tel, za, pr, ci, r['id']))
+                       'ciekawostka=COALESCE(NULLIF(ciekawostka,""),?),'
+                       'portret=COALESCE(NULLIF(portret,""),?),demo=1 WHERE id=?',
+                       (ro, wy, do, up, tel, za, pr, ci, po, r['id']))
             ile += 1
     if ile:
         db.commit()

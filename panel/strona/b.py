@@ -149,6 +149,8 @@ body.bez-podgladu .pg-start{{display:none}}
 @media print{{.pg-start,.pg-okno{{display:none!important}}}}
 /* --- portret: rysunek przenika zdjęcie tylko pod kursorem --- */
 @property --ps{{syntax:'<number>';inherits:true;initial-value:0}}
+.szkic-rys{{background:{SZA};display:flex;align-items:flex-end;justify-content:center}}
+.szkic-rys img{{width:100%;height:100%;object-fit:contain;object-position:50% 100%;padding:6% 8% 0}}
 .szkic-post{{display:flex;align-items:flex-end;justify-content:center;background:{SZA}}}
 .szkic-post svg{{width:100%;height:100%;display:block}}
 .ciek-d h4::after{{content:" ·";opacity:.4}}
