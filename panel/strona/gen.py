@@ -42,6 +42,52 @@ def fig(f,cap,alt,ratio='3 / 4',pos='50% 50%'):
             f'<figcaption>{cap}</figcaption></figure>')
 
 # ---------------- START ----------------
+def _slajdy():
+    """Plansze slidera na stronie glownej - z bazy, wiec nie trzeba ich osobno pilnowac."""
+    s=[]
+    # 1. Architekci
+    ZESP,ZINFO,_=_zespol_zrodlo()
+    ludzie=[(n,rola) for n,rola,_w,_d,_u,_t in ZESP if (ZINFO.get(n) or {}).get('portret')]
+    if len(ludzie)>=2:
+        fig=''.join(
+            f'<figure><img src="img/{(ZINFO.get(n) or {}).get("portret")}" alt="Szkic portretu - {n}" '
+            f'loading="lazy"><figcaption><b>{n}</b>{rola}</figcaption></figure>'
+            for n,rola in ludzie[:2])
+        s.append({'oko':'Architekci','tytul':'Projekt prowadzi osoba, z którą rozmawiacie',
+                  'lead':'Dwóch architektów, obaj współwłaściciele. Nie przekazujemy sprawy dalej '
+                         'ani nie podstawiamy kogoś innego na budowie.',
+                  'obraz':f'<div class="sld-ludzie">{fig}</div>',
+                  'cta':('zespol.html','Poznajcie architektów')})
+    # 2. Najnowsza realizacja ze zdjeciem
+    for o in (OBIEKTY_Z_BAZY or []):
+        if o.get('demo'): continue
+        f=_oklad(o)
+        if not f: continue
+        s.append({'oko':'Realizacja','tytul':o['tytul'],
+                  'lead':(o.get('lead') or o.get('podtytul') or ''),
+                  'obraz':f'<div class="sld-foto"><img src="img/{f}" alt="{o["tytul"]}" loading="lazy"></div>',
+                  'cta':(_plik_obiektu(o),'Zobaczcie tę realizację')})
+        break
+    # 3. Proces
+    import proces as _p
+    from uslugi_w import ikona as _ik
+    kafle=_p.mapka(ETAPY_Z_BAZY,_ik)
+    if kafle:
+        s.append({'oko':'Jak pracujemy','tytul':'Od zgłoszenia do rozliczonej dotacji',
+                  'lead':'Osiem etapów, zawsze w tej samej kolejności. Przy każdym wiecie, '
+                         'ile trwa i co w tym czasie robicie Wy.',
+                  'obraz':f'<div class="sld-proces">{kafle}</div>',
+                  'cta':('proces.html','Zobaczcie, jak pracujemy')})
+    return s
+
+def _slider():
+    try:
+        import slider
+        return slider.sekcja(_slajdy())
+    except Exception as e:
+        print('slider pominiety:',e)
+        return ''
+
 def _sekcja_uslug(w='a'):
     """Sekcja uslug w wybranym wariancie - ta sama tresc co na podstronie Uslugi."""
     from uslugi_w import SEKCJA, css as _css
@@ -74,7 +120,7 @@ def p_start(w='a'):
                 for i,(t,d,s,h,c) in enumerate(PERS))
     return (blok('Remonty obiektów zabytkowych · cała Polska','Remontujemy tylko zabytki. Nic innego.',
                  'Kościoły, kaplice, dwory, pałace i kamienice pod ochroną konserwatora. Pomiar, dokumentacja, pozwolenia i roboty w jednej firmie.'),
-f'''<section><div class="w">
+_slider() + f'''<section><div class="w">
 <div class="nag"><span class="m">Z czym do nas przychodzą</span><h2>Trzy sytuacje, od których zaczynamy</h2>
 <p class="lead">Każda prowadzi do innego pierwszego kroku.</p></div>
 <div class="g3">{kar}</div></div></section>

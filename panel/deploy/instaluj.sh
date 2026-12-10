@@ -101,7 +101,40 @@ PY
   ok "Panel dodany do Caddy"
 fi
 
+# ---- samoczynne wdrozenia -------------------------------------------------
+# Po tym kroku nowy commit na GitHubie wjezdza na serwer bez niczyjego udzialu.
+if [ -d "$APP/.git" ]; then
+  cat > /usr/local/bin/arcada-wdroz <<'WDROZ'
+#!/usr/bin/env bash
+# Wdraza nowy commit sam: porownuje HEAD z origin/main i odpala instalator.
+set -u
+APP=/opt/arcada-src
+LOG=/var/log/arcada-wdroz.log
+exec 9>/var/lock/arcada-wdroz.lock 2>/dev/null || exit 0
+flock -n 9 || exit 0
+cd "$APP" || exit 0
+git fetch --depth 1 origin main -q 2>/dev/null || exit 0
+NOWE=$(git rev-parse origin/main 2>/dev/null)
+STARE=$(git rev-parse HEAD 2>/dev/null)
+[ -z "$NOWE" ] || [ "$NOWE" = "$STARE" ] && exit 0
+echo "$(date '+%F %T')  nowy commit ${NOWE:0:8} - wdrazam" >> "$LOG"
+if bash "$APP/panel/deploy/instaluj.sh" >> "$LOG" 2>&1; then
+  echo "$(date '+%F %T')  gotowe ${NOWE:0:8}" >> "$LOG"
+else
+  echo "$(date '+%F %T')  BLAD wdrozenia ${NOWE:0:8}" >> "$LOG"
+fi
+WDROZ
+  chmod +x /usr/local/bin/arcada-wdroz
+  if ! crontab -l 2>/dev/null | grep -q arcada-wdroz; then
+    (crontab -l 2>/dev/null; echo "*/2 * * * * /usr/local/bin/arcada-wdroz") | crontab -
+    ok "Samoczynne wdrozenia wlaczone (co 2 minuty)"
+  else
+    ok "Samoczynne wdrozenia juz dzialaja"
+  fi
+fi
+
 echo
 echo "Panel:  https://arcadaconcept.pl/panel"
 echo "Przy pierwszym wejściu ustawisz hasło (min. 8 znaków)."
 echo "Baza i zdjęcia: $DANE  (poza obrazem, przetrwają aktualizacje)"
+echo "Wdrożenia:      automatyczne, log w /var/log/arcada-wdroz.log"
