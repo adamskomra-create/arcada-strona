@@ -421,21 +421,34 @@ def _zespol_zrodlo():
                       o.get('telefon') or ''))
         stary=ZESPOL_INFO.get(n,{})
         info[n]={'zaint':o.get('zainteresowania') or stary.get('zaint',''),
-                 'foto':stary.get('foto'),'podpis':stary.get('podpis',''),
-                 'prace':o.get('prace') or stary.get('prace','')}
+                 'foto':None,'podpis':'',
+                 'prace':o.get('prace') or stary.get('prace',''),
+                 'ciek':o.get('ciekawostka') or ''}
         if o.get('demo'): demo.add(n)
     return lista, info, demo
 
 def p_zespol():
     import json
     ZESP, ZINFO, DEMO = _zespol_zrodlo()
-    FOTO={'Hubert Rybkowski':'hubert'}
-    def _kadr(n,maly=False):
-        k=FOTO.get(n)
-        if not k:
-            return (f'<div class="portret pusty"><span class="m">[ZDJĘCIE]</span></div>')
-        return (f'<div class="portret"><img class="foto" src="img/{k}-foto2.webp" alt="{n}" loading="lazy">'
-                f'<img class="szkic" src="img/{k}-szkic.webp" alt="" aria-hidden="true" loading="lazy"></div>')
+    def _kadr(n,i=0):
+        """Szkic postaci zamiast zdjecia - ten sam jezyk graficzny co logo.
+        Dwa warianty, zeby karty nie byly identyczne."""
+        if i % 2:
+            biust=('<path d="M14 240 C14 182 52 142 100 142 C148 142 186 182 186 240"/>'
+                   '<path d="M44 240 C44 200 70 172 100 172 C130 172 156 200 156 240"/>'
+                   '<path d="M74 240 C74 216 86 202 100 202 C114 202 126 216 126 240"/>')
+            glowa=('<circle cx="100" cy="104" r="44"/><circle cx="100" cy="104" r="30"/>'
+                   '<circle cx="100" cy="104" r="16"/>')
+        else:
+            biust=('<path d="M12 240 C12 180 50 138 100 138 C150 138 188 180 188 240"/>'
+                   '<path d="M38 240 C38 194 66 162 100 162 C134 162 162 194 162 240"/>'
+                   '<path d="M64 240 C64 208 80 186 100 186 C120 186 136 208 136 240"/>'
+                   '<path d="M86 240 C86 224 92 214 100 214 C108 214 114 224 114 240"/>')
+            glowa=('<circle cx="100" cy="100" r="42"/><circle cx="100" cy="100" r="24"/>')
+        return (f'<div class="portret szkic-post"><svg viewBox="-14 -14 228 268" '
+                f'role="img" aria-label="Szkic postaci - {n}" preserveAspectRatio="xMidYMid meet">'
+                f'<g fill="none" stroke="{ZIE}" stroke-width="3" stroke-linecap="round">'
+                f'{biust}{glowa}</g></svg></div>')
     kar=''
     dane=[]
     for i,(n,rola,w,d,u,tel) in enumerate(ZESP):
@@ -443,13 +456,14 @@ def p_zespol():
         plak=('<p class="plakietka-demo">dane przykładowe · do zastąpienia</p>'
               if n in DEMO else '')
         kar+=(f'<button class="arch" type="button" data-k="{i}" aria-expanded="false" aria-controls="zinfo">'
-              f'{_kadr(n)}<div class="arch-tr"><h2 class="arch-h">{n}</h2><p class="m">{rola}</p>{plak}'
+              f'{_kadr(n,i)}<div class="arch-tr"><h2 class="arch-h">{n}</h2><p class="m">{rola}</p>{plak}'
               f'<dl class="arch-dl"><dt>Wykształcenie</dt><dd>{w}</dd>'
               f'<dt>Doświadczenie</dt><dd>{d}</dd><dt>Uprawnienia</dt><dd>{u}</dd></dl>'
               f'<span class="inl arch-wiecej">Zobacz więcej</span></div></button>')
         dane.append({'imie':n,'rola':rola,'wyk':w,'dosw':d,'upr':u,'tel':tel,
                      'zaint':inf.get('zaint',''),'foto':inf.get('foto'),
-                     'podpis':inf.get('podpis',''),'prace':inf.get('prace','')})
+                     'podpis':inf.get('podpis',''),'prace':inf.get('prace',''),
+                     'ciek':inf.get('ciek','')})
     faq=''.join(f'<div style="border-top:1px solid {LIN};padding:22px 0"><h3>{q}</h3>'
                 f'<p class="cicha" style="margin-top:7px;max-width:46em">{a}</p></div>' for q,a in FAQ)
     return (blok('Architekci','Projekt prowadzi osoba, z którą rozmawiacie',

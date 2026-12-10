@@ -166,7 +166,8 @@ def zasiej_etapy(db):
 KOLUMNY_OSOBA = [('doswiadczenie', "TEXT NOT NULL DEFAULT ''"),
                  ('telefon',       "TEXT NOT NULL DEFAULT ''"),
                  ('zainteresowania', "TEXT NOT NULL DEFAULT ''"),
-                 ('prace',         "TEXT NOT NULL DEFAULT ''")]
+                 ('prace',         "TEXT NOT NULL DEFAULT ''"),
+                 ('ciekawostka',   "TEXT NOT NULL DEFAULT ''")]
 
 def _dopelnij_osobe(db):
     sa = {r[1] for r in db.execute('PRAGMA table_info(osoba)').fetchall()}
@@ -178,19 +179,33 @@ OSOBY_START = [
  ('Hubert Rybkowski', 'Architekt · współwłaściciel',
   'Politechnika Poznańska, Wydział Architektury - magister inżynier architekt. '
   'Studia podyplomowe z konserwacji zabytków architektury i urbanistyki.',
-  'Od 2011 roku przy obiektach zabytkowych: drewniane kościoły, dwory, kamienice. '
-  'Prowadził kilkanaście remontów w uzgodnieniu z wojewódzkim konserwatorem zabytków.',
-  'Uprawnienia budowlane do projektowania w specjalności architektonicznej. '
-  'Numer i izba do uzupełnienia.',
-  '+48 693 429 479', 'Kolekcjoner sztuki.',
-  'Kaplica cmentarna w Kościelcu - projekt i prowadzenie robót.'),
+  'Od 2011 roku wyłącznie przy obiektach zabytkowych: drewniane kościoły, dwory, kamienice. '
+  'Prowadził kilkanaście remontów w uzgodnieniu z wojewódzkim konserwatorem zabytków, '
+  'od wniosku o pozwolenie po rozliczenie dotacji.',
+  'Uprawnienia budowlane do projektowania bez ograniczeń w specjalności architektonicznej, '
+  'nr 000/00/WP - numer przykładowy, wpiszcie własny.',
+  '+48 693 429 479',
+  'Kolekcjoner sztuki. Zbiera dziewiętnastowieczny rysunek architektoniczny i grafikę '
+  'warsztatową - stąd nawyk, żeby przed projektem obejrzeć każdy zachowany detal.',
+  'Kaplica cmentarna z kryptą w Kościelcu - projekt i prowadzenie robót.\n'
+  'Dwór w Lipowcu Starym - dokumentacja konserwatorska i wniosek o dotację.',
+  'Prowadzi archiwum odcisków profili: przed skuciem tynku zdejmuje formę z każdego gzymsu. '
+  'Dzięki temu profil da się odtworzyć nawet wtedy, gdy oryginał rozsypie się przy demontażu.'),
  ('Maciej Bartkowiak', 'Architekt · współwłaściciel',
-  'Politechnika Poznańska, Wydział Architektury - magister inżynier architekt.',
-  'Od 2013 roku przy renowacji elewacji, stolarki i detalu. Prowadzi obsługę '
-  'inwestorską: harmonogram, kontakt z wykonawcami i odbiory.',
-  'Uprawnienia budowlane w specjalności architektonicznej. Numer i izba do uzupełnienia.',
-  '+48 609 103 397', 'Stolarka historyczna i okucia.',
-  'Dwór w Lipowcu Starym - obsługa inwestorska.'),
+  'Politechnika Poznańska, Wydział Architektury - magister inżynier architekt. '
+  'Kurs rzemiosła budowlanego przy renowacji stolarki historycznej.',
+  'Od 2013 roku przy renowacji elewacji, stolarki i detalu. Prowadzi obsługę inwestorską: '
+  'harmonogram, kontakt z wykonawcami, odbiory i korespondencję z urzędem. '
+  'Jedna osoba od pierwszej wizyty do podpisanego protokołu.',
+  'Uprawnienia budowlane w specjalności architektonicznej, nr 000/00/WP - '
+  'numer przykładowy, wpiszcie własny.',
+  '+48 609 103 397',
+  'Stolarka historyczna i okucia. Po godzinach odtwarza zamki i zawiasy na warsztacie '
+  'w Żychlinie, najczęściej z kawałków znalezionych przy rozbiórce.',
+  'Kamienica przy Garbarskiej 14 - obsługa inwestorska i nadzór nad sztukaterią.\n'
+  'Wieża ciśnień w Rudnie - renowacja żeliwa i stolarki.',
+  'Potrafi odtworzyć profil ramy okiennej z odcisku pozostawionego w tynku, kiedy '
+  'oryginalne okno nie dotrwało. Konserwator dostaje rysunek z dowodem, a nie z domysłem.'),
 ]
 
 def zasiej_osoby(db):
@@ -202,23 +217,25 @@ def zasiej_osoby(db):
     ktora klient sprawdza w publicznym rejestrze."""
     ile = 0
     pusta = db.execute('SELECT COUNT(*) FROM osoba').fetchone()[0] == 0
-    for i, (im, ro, wy, do, up, tel, za, pr) in enumerate(OSOBY_START):
+    for i, (im, ro, wy, do, up, tel, za, pr, ci) in enumerate(OSOBY_START):
         r = db.execute('SELECT id,wyksztalcenie,doswiadczenie,uprawnienia FROM osoba '
                        'WHERE imie=?', (im,)).fetchone()
         if r is None:
             if not pusta:
                 continue          # ktos prowadzi wlasny zespol - nie doklejamy sie
             db.execute('INSERT INTO osoba(imie,rola,wyksztalcenie,doswiadczenie,uprawnienia,'
-                       'telefon,zainteresowania,prace,kolejnosc,demo) VALUES(?,?,?,?,?,?,?,?,?,1)',
-                       (im, ro, wy, do, up, tel, za, pr, i))
+                       'telefon,zainteresowania,prace,ciekawostka,kolejnosc,demo) '
+                       'VALUES(?,?,?,?,?,?,?,?,?,?,1)',
+                       (im, ro, wy, do, up, tel, za, pr, ci, i))
             ile += 1
         elif not (r['wyksztalcenie'] or r['doswiadczenie'] or r['uprawnienia']):
             db.execute('UPDATE osoba SET rola=COALESCE(NULLIF(rola,""),?),wyksztalcenie=?,'
                        'doswiadczenie=?,uprawnienia=?,'
                        'telefon=COALESCE(NULLIF(telefon,""),?),'
                        'zainteresowania=COALESCE(NULLIF(zainteresowania,""),?),'
-                       'prace=COALESCE(NULLIF(prace,""),?),demo=1 WHERE id=?',
-                       (ro, wy, do, up, tel, za, pr, r['id']))
+                       'prace=COALESCE(NULLIF(prace,""),?),'
+                       'ciekawostka=COALESCE(NULLIF(ciekawostka,""),?),demo=1 WHERE id=?',
+                       (ro, wy, do, up, tel, za, pr, ci, r['id']))
             ile += 1
     if ile:
         db.commit()

@@ -475,11 +475,12 @@ def osoba(oid):
     if request.method == 'POST':
         f = request.form
         d.execute('UPDATE osoba SET imie=?,rola=?,opis=?,wyksztalcenie=?,doswiadczenie=?,'
-                  'uprawnienia=?,telefon=?,zainteresowania=?,prace=?,demo=0 WHERE id=?',
+                  'uprawnienia=?,telefon=?,zainteresowania=?,prace=?,ciekawostka=?,demo=0 WHERE id=?',
                   (f.get('imie','').strip(), f.get('rola','').strip(), f.get('opis','').strip(),
                    f.get('wyksztalcenie','').strip(), f.get('doswiadczenie','').strip(),
                    f.get('uprawnienia','').strip(), f.get('telefon','').strip(),
-                   f.get('zainteresowania','').strip(), f.get('prace','').strip(), oid))
+                   f.get('zainteresowania','').strip(), f.get('prace','').strip(),
+                   f.get('ciekawostka','').strip(), oid))
         log(d, f'Zmieniono wizytowke: {f.get("imie","")[:60]}')
         d.commit(); session['flash'] = 'Zapisane. Wizytówka nie jest już oznaczona jako dane przykładowe.'
         return redirect('/zespol')
@@ -500,6 +501,9 @@ def osoba(oid):
                     pod='Jedno zdanie. Pokazuje się po rozwinięciu wizytówki.') + '</div>'
              + pole('prace','Wybrane prace',o['prace'],wiersze=3,
                     pod='Obiekty, rola, lata. Po jednym w wierszu.')
+             + pole('ciekawostka','Ciekawostka',o['ciekawostka'],wiersze=3,
+                    pod='Jedna rzecz, której konkurencja nie robi. To zdanie sprzedaje '
+                        'najmocniej - konkret z warsztatu, nie przymiotnik.')
              + ('<p class="cichy" style="margin-top:14px">Ta wizytówka jest oznaczona jako dane '
                 'przykładowe. Zapisanie zmian zdejmie to oznaczenie.</p>' if o['demo'] else '')
              + '</div><p><button class="btn">Zapisz</button></p></form>')

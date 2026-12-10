@@ -149,6 +149,9 @@ body.bez-podgladu .pg-start{{display:none}}
 @media print{{.pg-start,.pg-okno{{display:none!important}}}}
 /* --- portret: rysunek przenika zdjęcie tylko pod kursorem --- */
 @property --ps{{syntax:'<number>';inherits:true;initial-value:0}}
+.szkic-post{{display:flex;align-items:flex-end;justify-content:center;background:{SZA}}}
+.szkic-post svg{{width:100%;height:100%;display:block}}
+.ciek-d h4::after{{content:" ·";opacity:.4}}
 .portret{{position:relative;aspect-ratio:4/5;overflow:hidden;background:{SZA};
  --px:50%;--py:50%;--ps:0;cursor:crosshair}}
 .portret img{{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%}}
@@ -473,7 +476,9 @@ JS=r"""
    +'<dt>Doświadczenie</dt><dd>'+esc(o.dosw)+'</dd>'
    +'<dt>Uprawnienia</dt><dd>'+esc(o.upr)+'</dd>'
    +'<dt>Telefon</dt><dd><a class="inl" href="tel:'+esc(o.tel).replace(/\s/g,'')+'">'+esc(o.tel)+'</a></dd></dl>';
-  if(o.prace) h+='<div class="dzial"><h4>Wybrane prace</h4><p>'+esc(o.prace)+'</p></div>';
+  if(o.prace) h+='<div class="dzial"><h4>Wybrane prace</h4><p>'
+    +esc(o.prace).replace(/\n/g,'<br>')+'</p></div>';
+  if(o.ciek) h+='<div class="dzial ciek-d"><h4>Ciekawostka</h4><p>'+esc(o.ciek)+'</p></div>';
   if(o.zaint){
    h+='<div class="dzial"><h4>Poza pracą</h4><p>'+esc(o.zaint)+'</p>';
    if(o.foto) h+='<figure><img src="img/'+esc(o.foto)+'" alt="'+esc(o.podpis||o.imie)+'" loading="lazy">'
