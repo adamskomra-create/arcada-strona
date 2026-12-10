@@ -194,18 +194,35 @@ OSOBY_START = [
 ]
 
 def zasiej_osoby(db):
-    """Dwoje architektow z przykladowa trescia - tylko gdy tabela jest pusta.
+    """Dwoje architektow z przykladowa trescia. Wypelnia tylko puste miejsca:
+    pusta tabele albo istniejaca wizytowke, ktora nie ma ani wyksztalcenia,
+    ani doswiadczenia, ani uprawnien. Niczego napisanego nie nadpisuje.
     Rekordy sa oznaczone jako demo, wiec znikaja razem z fikcyjnymi obiektami.
     Numerow uprawnien celowo nie wymyslamy: to jedyna informacja na tej stronie,
     ktora klient sprawdza w publicznym rejestrze."""
-    if db.execute('SELECT COUNT(*) FROM osoba').fetchone()[0]:
-        return 0
+    ile = 0
+    pusta = db.execute('SELECT COUNT(*) FROM osoba').fetchone()[0] == 0
     for i, (im, ro, wy, do, up, tel, za, pr) in enumerate(OSOBY_START):
-        db.execute('INSERT INTO osoba(imie,rola,wyksztalcenie,doswiadczenie,uprawnienia,'
-                   'telefon,zainteresowania,prace,kolejnosc,demo) VALUES(?,?,?,?,?,?,?,?,?,1)',
-                   (im, ro, wy, do, up, tel, za, pr, i))
-    db.commit()
-    return len(OSOBY_START)
+        r = db.execute('SELECT id,wyksztalcenie,doswiadczenie,uprawnienia FROM osoba '
+                       'WHERE imie=?', (im,)).fetchone()
+        if r is None:
+            if not pusta:
+                continue          # ktos prowadzi wlasny zespol - nie doklejamy sie
+            db.execute('INSERT INTO osoba(imie,rola,wyksztalcenie,doswiadczenie,uprawnienia,'
+                       'telefon,zainteresowania,prace,kolejnosc,demo) VALUES(?,?,?,?,?,?,?,?,?,1)',
+                       (im, ro, wy, do, up, tel, za, pr, i))
+            ile += 1
+        elif not (r['wyksztalcenie'] or r['doswiadczenie'] or r['uprawnienia']):
+            db.execute('UPDATE osoba SET rola=COALESCE(NULLIF(rola,""),?),wyksztalcenie=?,'
+                       'doswiadczenie=?,uprawnienia=?,'
+                       'telefon=COALESCE(NULLIF(telefon,""),?),'
+                       'zainteresowania=COALESCE(NULLIF(zainteresowania,""),?),'
+                       'prace=COALESCE(NULLIF(prace,""),?),demo=1 WHERE id=?',
+                       (ro, wy, do, up, tel, za, pr, r['id']))
+            ile += 1
+    if ile:
+        db.commit()
+    return ile
 
 def log(db, co):
     db.execute('INSERT INTO dziennik(co) VALUES(?)', (co,))
