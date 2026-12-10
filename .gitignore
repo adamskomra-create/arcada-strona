@@ -7,3 +7,6 @@ zrodla/
 *.db-wal
 *.db-shm
 .sekret
+
+# Wynik budowania panelu - nie wersjonujemy, bo cron nadpisywal nim zywa strone
+www/strona/
