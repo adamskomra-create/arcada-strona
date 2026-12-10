@@ -126,6 +126,7 @@ f'''<section><div class="w">
 # ---------------- PORTFOLIO ----------------
 OBIEKTY_Z_BAZY=None   # ustawiane przez budowa.py; None = stara, wpisana na sztywno zawartosc
 ETAPY_Z_BAZY=None     # ustawiane przez budowa.py; None = awaryjna lista z dane.KROKI
+OSOBY_Z_BAZY=None     # ustawiane przez budowa.py; None = stala lista z dane.ZESPOL
 
 def p_realizacje():
     if OBIEKTY_Z_BAZY is not None:
@@ -405,8 +406,29 @@ na start to wiosna roku poprzedzającego, nie jesień.</p>
 </div></div></section>""")
 
 # ---------------- ZESPOL ----------------
+def _zespol_zrodlo():
+    """Zespol z panelu, a gdy bazy nie ma - stala lista z dane.py.
+    Zwraca (lista krotek jak ZESPOL, slownik info, zbior imion z danych demo)."""
+    if not OSOBY_Z_BAZY:
+        return ZESPOL, ZESPOL_INFO, set()
+    lista, info, demo = [], {}, set()
+    for o in OSOBY_Z_BAZY:
+        n=o['imie']
+        lista.append((n, o.get('rola') or 'Architekt',
+                      o.get('wyksztalcenie') or '[WYKSZTAŁCENIE]',
+                      o.get('doswiadczenie') or '[DOŚWIADCZENIE: lata pracy, rodzaje obiektów]',
+                      o.get('uprawnienia') or '[UPRAWNIENIA: numer i izba]',
+                      o.get('telefon') or ''))
+        stary=ZESPOL_INFO.get(n,{})
+        info[n]={'zaint':o.get('zainteresowania') or stary.get('zaint',''),
+                 'foto':stary.get('foto'),'podpis':stary.get('podpis',''),
+                 'prace':o.get('prace') or stary.get('prace','')}
+        if o.get('demo'): demo.add(n)
+    return lista, info, demo
+
 def p_zespol():
     import json
+    ZESP, ZINFO, DEMO = _zespol_zrodlo()
     FOTO={'Hubert Rybkowski':'hubert'}
     def _kadr(n,maly=False):
         k=FOTO.get(n)
@@ -416,10 +438,12 @@ def p_zespol():
                 f'<img class="szkic" src="img/{k}-szkic.webp" alt="" aria-hidden="true" loading="lazy"></div>')
     kar=''
     dane=[]
-    for i,(n,rola,w,d,u,tel) in enumerate(ZESPOL):
-        inf=ZESPOL_INFO.get(n,{})
+    for i,(n,rola,w,d,u,tel) in enumerate(ZESP):
+        inf=ZINFO.get(n,{})
+        plak=('<p class="plakietka-demo">dane przykładowe · do zastąpienia</p>'
+              if n in DEMO else '')
         kar+=(f'<button class="arch" type="button" data-k="{i}" aria-expanded="false" aria-controls="zinfo">'
-              f'{_kadr(n)}<div class="arch-tr"><h2 class="arch-h">{n}</h2><p class="m">{rola}</p>'
+              f'{_kadr(n)}<div class="arch-tr"><h2 class="arch-h">{n}</h2><p class="m">{rola}</p>{plak}'
               f'<dl class="arch-dl"><dt>Wykształcenie</dt><dd>{w}</dd>'
               f'<dt>Doświadczenie</dt><dd>{d}</dd><dt>Uprawnienia</dt><dd>{u}</dd></dl>'
               f'<span class="inl arch-wiecej">Zobacz więcej</span></div></button>')
@@ -433,7 +457,7 @@ def p_zespol():
 f"""<section><div class="w">
 <div class="zesp" id="zesp"><div class="zesp-karty">{kar}</div>
 <div class="zesp-info" id="zinfo" hidden></div></div>
-<p class="cicha" style="margin-top:20px">Pola w nawiasach uzupełniamy po otrzymaniu danych od Was.</p>
+<p class="cicha" style="margin-top:20px">{'Treść obu wizytówek jest przykładowa - podmieniacie ją w panelu. Numerów uprawnień celowo nie wpisaliśmy: to jedyna informacja, którą klient sprawdza w rejestrze, więc musi pochodzić od Was.' if DEMO else 'Pola w nawiasach uzupełniamy po otrzymaniu danych od Was.'}</p>
 <script type="application/json" id="zdane">{json.dumps(dane,ensure_ascii=False)}</script>
 </div></section>
 <section class="szara"><div class="w">

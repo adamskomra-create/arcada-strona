@@ -118,8 +118,10 @@ def zaloz():
     kol = {r[1] for r in db.execute('PRAGMA table_info(realizacja)')}
     if 'nadzor' not in kol:
         db.execute("ALTER TABLE realizacja ADD COLUMN nadzor TEXT NOT NULL DEFAULT ''")
+    _dopelnij_osobe(db)
     db.commit()
     zasiej_etapy(db)
+    zasiej_osoby(db)
     return db
 
 ETAPY_START = [
@@ -158,6 +160,52 @@ def zasiej_etapy(db):
                    'VALUES(?,?,?,?,?,?,?,?)', (t, p, o, ik, f, kto, cz, i))
     db.commit()
     return len(ETAPY_START)
+
+# Pola, ktorych brakowalo w pierwszej wersji tabeli osoba. Dokladamy w locie,
+# zeby istniejace bazy na serwerze nie wymagaly recznej migracji.
+KOLUMNY_OSOBA = [('doswiadczenie', "TEXT NOT NULL DEFAULT ''"),
+                 ('telefon',       "TEXT NOT NULL DEFAULT ''"),
+                 ('zainteresowania', "TEXT NOT NULL DEFAULT ''"),
+                 ('prace',         "TEXT NOT NULL DEFAULT ''")]
+
+def _dopelnij_osobe(db):
+    sa = {r[1] for r in db.execute('PRAGMA table_info(osoba)').fetchall()}
+    for n, typ in KOLUMNY_OSOBA:
+        if n not in sa:
+            db.execute(f'ALTER TABLE osoba ADD COLUMN {n} {typ}')
+
+OSOBY_START = [
+ ('Hubert Rybkowski', 'Architekt · współwłaściciel',
+  'Politechnika Poznańska, Wydział Architektury - magister inżynier architekt. '
+  'Studia podyplomowe z konserwacji zabytków architektury i urbanistyki.',
+  'Od 2011 roku przy obiektach zabytkowych: drewniane kościoły, dwory, kamienice. '
+  'Prowadził kilkanaście remontów w uzgodnieniu z wojewódzkim konserwatorem zabytków.',
+  'Uprawnienia budowlane do projektowania w specjalności architektonicznej. '
+  'Numer i izba do uzupełnienia.',
+  '+48 693 429 479', 'Kolekcjoner sztuki.',
+  'Kaplica cmentarna w Kościelcu - projekt i prowadzenie robót.'),
+ ('Maciej Bartkowiak', 'Architekt · współwłaściciel',
+  'Politechnika Poznańska, Wydział Architektury - magister inżynier architekt.',
+  'Od 2013 roku przy renowacji elewacji, stolarki i detalu. Prowadzi obsługę '
+  'inwestorską: harmonogram, kontakt z wykonawcami i odbiory.',
+  'Uprawnienia budowlane w specjalności architektonicznej. Numer i izba do uzupełnienia.',
+  '+48 609 103 397', 'Stolarka historyczna i okucia.',
+  'Dwór w Lipowcu Starym - obsługa inwestorska.'),
+]
+
+def zasiej_osoby(db):
+    """Dwoje architektow z przykladowa trescia - tylko gdy tabela jest pusta.
+    Rekordy sa oznaczone jako demo, wiec znikaja razem z fikcyjnymi obiektami.
+    Numerow uprawnien celowo nie wymyslamy: to jedyna informacja na tej stronie,
+    ktora klient sprawdza w publicznym rejestrze."""
+    if db.execute('SELECT COUNT(*) FROM osoba').fetchone()[0]:
+        return 0
+    for i, (im, ro, wy, do, up, tel, za, pr) in enumerate(OSOBY_START):
+        db.execute('INSERT INTO osoba(imie,rola,wyksztalcenie,doswiadczenie,uprawnienia,'
+                   'telefon,zainteresowania,prace,kolejnosc,demo) VALUES(?,?,?,?,?,?,?,?,?,1)',
+                   (im, ro, wy, do, up, tel, za, pr, i))
+    db.commit()
+    return len(OSOBY_START)
 
 def log(db, co):
     db.execute('INSERT INTO dziennik(co) VALUES(?)', (co,))

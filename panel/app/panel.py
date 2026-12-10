@@ -474,10 +474,14 @@ def osoba(oid):
     if not o: abort(404)
     if request.method == 'POST':
         f = request.form
-        d.execute('UPDATE osoba SET imie=?,rola=?,opis=?,wyksztalcenie=?,uprawnienia=? WHERE id=?',
+        d.execute('UPDATE osoba SET imie=?,rola=?,opis=?,wyksztalcenie=?,doswiadczenie=?,'
+                  'uprawnienia=?,telefon=?,zainteresowania=?,prace=?,demo=0 WHERE id=?',
                   (f.get('imie','').strip(), f.get('rola','').strip(), f.get('opis','').strip(),
-                   f.get('wyksztalcenie','').strip(), f.get('uprawnienia','').strip(), oid))
-        d.commit(); session['flash'] = 'Zapisane.'
+                   f.get('wyksztalcenie','').strip(), f.get('doswiadczenie','').strip(),
+                   f.get('uprawnienia','').strip(), f.get('telefon','').strip(),
+                   f.get('zainteresowania','').strip(), f.get('prace','').strip(), oid))
+        log(d, f'Zmieniono wizytowke: {f.get("imie","")[:60]}')
+        d.commit(); session['flash'] = 'Zapisane. Wizytówka nie jest już oznaczona jako dane przykładowe.'
         return redirect('/zespol')
     tresc = (f'<div class="rzad" style="margin-bottom:18px"><h1>{escape(o["imie"])}</h1>'
              f'<a class="btn b2 rozc" href="/zespol">Wróć</a></div><form method="post"><div class="karta">'
@@ -486,8 +490,18 @@ def osoba(oid):
              + pole('opis','Krótki opis',o['opis'],wiersze=3)
              + pole('wyksztalcenie','Wykształcenie',o['wyksztalcenie'],wiersze=2,
                     pod='Uczelnia, kierunek, rok. Zostaw puste, jeśli nie masz pewnych danych.')
+             + pole('doswiadczenie','Doświadczenie',o['doswiadczenie'],wiersze=3,
+                    pod='Od kiedy, przy jakich obiektach, w jakiej roli.')
              + pole('uprawnienia','Uprawnienia',o['uprawnienia'],wiersze=2,
                     pod='Numer, izba, zakres. Nie wpisuj niczego niepotwierdzonego - to idzie do klientów publicznych.')
+             + '<div class="pola2">'
+             + pole('telefon','Telefon',o['telefon'])
+             + pole('zainteresowania','Zainteresowania',o['zainteresowania'],
+                    pod='Jedno zdanie. Pokazuje się po rozwinięciu wizytówki.') + '</div>'
+             + pole('prace','Wybrane prace',o['prace'],wiersze=3,
+                    pod='Obiekty, rola, lata. Po jednym w wierszu.')
+             + ('<p class="cichy" style="margin-top:14px">Ta wizytówka jest oznaczona jako dane '
+                'przykładowe. Zapisanie zmian zdejmie to oznaczenie.</p>' if o['demo'] else '')
              + '</div><p><button class="btn">Zapisz</button></p></form>')
     return strona(o['imie'], tresc, '/zespol', ile_demo(d)['razem'], None, ile_demo(d))
 

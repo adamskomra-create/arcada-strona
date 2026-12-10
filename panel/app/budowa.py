@@ -33,6 +33,14 @@ def _etapy(db):
     except Exception:
         return None
 
+def _osoby(db):
+    """Zespol z panelu. Puste pola gen zastapi znacznikiem do uzupelnienia."""
+    try:
+        return [dict(x) for x in db.execute(
+            'SELECT * FROM osoba ORDER BY kolejnosc, id').fetchall()]
+    except Exception:
+        return None
+
 def _kopiuj_zdjecia(out):
     """Zdjęcia z panelu lądują w img/ obok tych wbudowanych."""
     cel = os.path.join(out, 'img')
@@ -54,6 +62,7 @@ def _jedno(db, katalog, z_demo):
     gen.OBIEKTY_Z_BAZY = _obiekty(db, z_demo)
     et = _etapy(db)
     gen.ETAPY_Z_BAZY = et
+    gen.OSOBY_Z_BAZY = _osoby(db)
     try:
         import uslugi_w
         uslugi_w.ETAPY_Z_BAZY = et
