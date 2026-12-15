@@ -113,6 +113,51 @@ PY
   ok "Panel dodany do Caddy"
 fi
 
+# ---- naglowki dla strony publicznej ---------------------------------------
+# Caddy nie ustawial zadnych naglowkow dla arcadaconcept.pl - no-cache i
+# x-robots-tag przychodza z wewnetrznego kontenera arcada. Dokladamy tu dlugi
+# cache na zdjecia i fonty (nie zmieniaja sie, a wazyly 1,3 MB przy kazdym
+# wejsciu) oraz HSTS i ostrozne CSP.
+# Plik Caddy jest wspolny dla 12 witryn i bywa nadpisywany przez wdrozenia
+# PartsHuba, dlatego ten krok jest idempotentny i powtarza sie przy kazdym
+# wdrozeniu. Gdy Caddy nie przyjmie konfiguracji, wracamy do kopii SAMI,
+# zamiast zostawiac polamany plik.
+if ! grep -q "arcada-naglowki" "$SRC"; then
+  KOPIA="$SRC.bak-naglowki-$(date +%Y%m%d%H%M%S)"
+  cp "$SRC" "$KOPIA"
+  python3 - "$SRC" <<'WSTAW'
+import re, sys
+p = sys.argv[1]
+t = open(p, encoding='utf-8').read()
+blok = (
+ '\t# arcada-naglowki\n'
+ '\theader /strona/img/* Cache-Control "public, max-age=31536000, immutable"\n'
+ '\theader /strona/fonts/* Cache-Control "public, max-age=31536000, immutable"\n'
+ '\theader Strict-Transport-Security "max-age=31536000"\n'
+ '\theader Content-Security-Policy "frame-ancestors \'self\'; object-src \'none\'; base-uri \'self\'"\n')
+nowy, ile = re.subn(r'(arcadaconcept\.pl \{\n)', lambda m: m.group(1) + blok, t, count=1)
+if ile != 1:
+    sys.exit('nie znalazlem bloku arcadaconcept.pl')
+open(p, 'w', encoding='utf-8').write(nowy)
+WSTAW
+  if ! grep -q "arcada-naglowki" "$SRC"; then
+    cp "$KOPIA" "$SRC"
+    printf '\033[33m!\033[0m %s\n' "Nie dodalem naglowkow - blok arcadaconcept.pl nie pasowal. Plik nietkniety."
+  elif docker exec "$CADDY" caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1; then
+    docker exec "$CADDY" caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 \
+      || docker restart "$CADDY" >/dev/null
+    ok "Naglowki dodane: cache na zdjecia i fonty, HSTS, CSP"
+  else
+    # Nie przerywamy wdrozenia: naglowki to dodatek, a "die" tutaj zostawiloby
+    # wartownika w petli - probowalby co 2 minuty, bo znacznik zapisuje sie nizej.
+    cp "$KOPIA" "$SRC"
+    docker exec "$CADDY" caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 || true
+    printf '\033[33m!\033[0m %s\n' "Caddy nie przyjal naglowkow - przywrocilem kopie $KOPIA. Reszta wdrozona."
+  fi
+else
+  ok "Naglowki juz sa w Caddy"
+fi
+
 # ---- samoczynne wdrozenia -------------------------------------------------
 # Po tym kroku nowy commit na GitHubie wjezdza na serwer bez niczyjego udzialu.
 if [ -d "$APP/.git" ]; then

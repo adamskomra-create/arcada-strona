@@ -4,6 +4,12 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from b import *
 from mapa import mapka
 STAN_DOT='listopad 2026'
+
+# Strony robocze (warianty do wyboru, podglad na telefonie) nie wychodza na
+# serwer. Zeby je wrocic na czas decyzji, wystarczy ARCADA_ROBOCZE=1 przy
+# przebudowie - kod wariantow zostaje nietkniety.
+ROBOCZE = os.environ.get('ARCADA_ROBOCZE', '0') == '1'
+WZORY_ROBOCZE = ('index-*.html', 'uslugi-*.html', 'uklad-*.html', 'wybor.html', 'podglad.html')
 OUT=os.environ.get('ARCADA_OUT','/home/claude/panel/wynik')
 
 def lokalizacja(lon,lat,nazwa,adres,dojazd,cel=None,epoka=None):
@@ -782,7 +788,8 @@ def zbuduj_pliki(out=None):
           strona('realizacje.html',tyt,op,zb,tr,plik=pl,dane=_dane_obiektu(o,pl)))
       n+=1
   # warianty strony glownej - narzedzie do wyboru, kasowane po decyzji
-  try:
+  if ROBOCZE:
+   try:
     import uslugi_w as _uw0
     for k, nazwa in _uw0.WARIANTY:
       if k == 'a':
@@ -793,10 +800,11 @@ def zbuduj_pliki(out=None):
           strona('index.html', f'Strona główna, wariant {k.upper()}: {nazwa} - Arcada Concept',
                  'Propozycja układu strony głównej. Wersja robocza do wyboru.', zb, tr))
       n+=1
-  except Exception as e:
+   except Exception as e:
     print('warianty glownej pominiete:', e)
   # propozycje podstrony uslug
-  try:
+  if ROBOCZE:
+   try:
     import uslugi_w as _uw
     for k,nazwa in _uw.WARIANTY:
       zb,tr=_uw.RENDER[k]()
@@ -806,7 +814,7 @@ def zbuduj_pliki(out=None):
                  'Propozycja układu podstrony Usługi. Wersja robocza do wyboru.',
                  zb,tr,plik=pl))
       n+=1
-  except Exception as e:
+   except Exception as e:
     print('warianty uslug pominiete:',e)
   # strony artykulow poradnika
   try:
@@ -821,21 +829,23 @@ def zbuduj_pliki(out=None):
   except Exception as e:
     print('poradnik pominiety:',e)
   # narzedzie robocze: podglad na telefonie i tablecie
-  try:
+  if ROBOCZE:
+   try:
     from podglad import zbuduj as _podglad
     open(f'{out}/podglad.html','w',encoding='utf-8').write(_podglad(OBIEKTY_Z_BAZY))
     n+=1
-  except Exception as e:
+   except Exception as e:
     print('podglad pominiety:',e)
   # narzedzie robocze: wybor wariantow
-  try:
+  if ROBOCZE:
+   try:
     from wybor import zbuduj as _wybor
     open(f'{out}/wybor.html','w',encoding='utf-8').write(_wybor())
     n+=1
-  except Exception as e:
+   except Exception as e:
     print('wybor pominiety:',e)
   # cztery uklady strony obiektu do wyboru
-  if OBIEKTY_Z_BAZY:
+  if ROBOCZE and OBIEKTY_Z_BAZY:
     try:
       from uklady import WARIANTY, pasek, css_wariantow
       wz=[x for x in OBIEKTY_Z_BAZY if x['slug']=='dwor-lipowiec'] or OBIEKTY_Z_BAZY
@@ -849,6 +859,16 @@ def zbuduj_pliki(out=None):
         open(f'{out}/uklad-{k}.html','w',encoding='utf-8').write(html); n+=1
     except Exception as e:
       print('uklady pominiete:',e)
+  # sprzatanie po wariantach: panel zapisuje do istniejacego katalogu i nic
+  # nie kasuje, wiec bez tego stare uklad-*.html wisialyby publicznie w
+  # nieskonczonosc, mimo ze nikt ich juz nie generuje
+  if not ROBOCZE:
+    import glob as _glob
+    for _wz in WZORY_ROBOCZE:
+      for _p in _glob.glob(os.path.join(out, _wz)):
+        try: os.remove(_p)
+        except OSError: pass
+
   # mapa witryny
   import datetime as _dt
   dzis=_dt.date.today().isoformat()
