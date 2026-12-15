@@ -54,11 +54,15 @@ GLOWA = '<link rel="stylesheet" href="/statyki/leaflet/leaflet.css">'
 SKRYPT_ZRODLO = '<script src="/statyki/leaflet/leaflet.js"></script>'
 
 
-def pole_wyboru(lat, lon):
-    """Blok HTML: szukajka, lista wynikow, mapa i podglad wspolrzednych."""
-    ma = lat is not None and lon is not None
+def pole_wyboru(lat, lon, p_lat='lat', p_lon='lon', p_kod='kod'):
+    """Blok HTML: szukajka, lista wynikow, mapa i podglad wspolrzednych.
+
+    p_lat / p_lon / p_kod to nazwy pol formularza, ktore ma uzupelniac - inne
+    przy obiekcie, inne przy siedzibie firmy. Skrypt czyta je z data-atrybutow,
+    zeby nie bylo w nim zadnej nazwy na sztywno."""
+    ma = lat is not None and lon is not None and str(lat) != '' and str(lon) != ''
     return (
-      '<div class="geo">'
+      f'<div class="geo" data-lat="{p_lat}" data-lon="{p_lon}" data-kod="{p_kod}">'
       '<label><span>Znajdź na mapie</span>'
       '<div class="geo-rzad">'
       '<input type="text" id="geo-fraza" autocomplete="off" '
@@ -82,8 +86,11 @@ def pole_wyboru(lat, lon):
 SKRYPT = """
 <script>
 (function(){
-  var polaLat = document.querySelector('[name="lat"]');
-  var polaLon = document.querySelector('[name="lon"]');
+  var blok = document.querySelector('.geo');
+  if (!blok) return;
+  var nazwaKod = blok.dataset.kod || 'kod';
+  var polaLat = document.querySelector('[name="' + (blok.dataset.lat || 'lat') + '"]');
+  var polaLon = document.querySelector('[name="' + (blok.dataset.lon || 'lon') + '"]');
   if (!polaLat || !polaLon) return;
 
   var elMapa  = document.getElementById('geo-mapa');
@@ -165,20 +172,21 @@ SKRYPT = """
     if (!o || !o.results) return [];
     return Object.values(o.results).map(function(r){
       var tyt = [r.city, [r.street, r.number].filter(Boolean).join(' ')].filter(Boolean).join(', ');
-      return {la: +r.y, lo: +r.x, tytul: tyt || 'adres',
+      return {la: +r.y, lo: +r.x, tytul: tyt || 'adres', kod: r.code || '',
               pod: [r.code, jednostka(r.jednostka)].filter(Boolean).join(' · '),
               zrodlo: 'GUGiK', waga: r.number ? 0 : 2};
     }).filter(function(r){ return isFinite(r.la) && isFinite(r.lo); });
   }
 
   async function nominatim(parametry){
-    var u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=pl&limit=5&'
-          + parametry;
+    var u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=pl'
+          + '&addressdetails=1&limit=5&' + parametry;
     var o = await (await fetch(u, {headers: {'Accept': 'application/json'}})).json();
     if (!Array.isArray(o)) return [];
     return o.map(function(r){
       var czesci = String(r.display_name || '').split(',').map(function(s){ return s.trim(); });
       return {la: +r.lat, lo: +r.lon, tytul: czesci[0] || r.name || 'punkt',
+              kod: (r.address && r.address.postcode) || '',
               pod: czesci.slice(1, 4).join(' · '),
               zrodlo: 'OpenStreetMap', waga: r.addresstype === 'postcode' ? 1 : 3};
     }).filter(function(r){ return isFinite(r.la) && isFinite(r.lo); });
@@ -231,6 +239,8 @@ SKRYPT = """
       b.appendChild(t); b.appendChild(z); b.appendChild(p);
       b.addEventListener('click', function(){
         ustaw(r.la, r.lo, r.waga === 0 ? 18 : (r.waga === 1 ? 13 : 15));
+        var pk = document.querySelector('[name="' + nazwaKod + '"]');
+        if (pk && r.kod && !pk.value.trim()) pk.value = r.kod;
         elLista.innerHTML = '';
         elMapa.scrollIntoView({block: 'nearest', behavior: 'smooth'});
       });

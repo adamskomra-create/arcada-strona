@@ -212,6 +212,7 @@ def obiekt(rid):
           f'<div class="karta"><h2>Gdzie to jest</h2>'
           f'<p class="lead">Mapka i przycisk „Nawiguj” pokazują się tylko, gdy wypełnisz adres.</p><div style="margin-top:16px">'
           + pole('adres','Adres',r['adres'],wiersze=2,pod='Można użyć &lt;br&gt; do łamania wierszy')
+          + pole('kod','Kod pocztowy',r['kod'],pod='wpisuje się sam po trafieniu w adres')
           + pole('dojazd','Jak dojechać',r['dojazd'],wiersze=2,pod='Odległości od większych miast, czy można obejrzeć z zewnątrz')
           + geokoder.pole_wyboru(r['lat'], r['lon'])
           + '<div class="pola3">' + pole('lat','Szerokość geogr.',('' if r['lat'] is None else str(r['lat'])),pod='uzupełnia się z mapy')
@@ -280,11 +281,12 @@ def zapisz(rid):
         try: return float(f.get(x,'').replace(',','.'))
         except ValueError: return None
     d.execute("""UPDATE realizacja SET tytul=?,podtytul=?,material=?,lead=?,status=?,kolejnosc=?,
-        opublikowana=?,adres=?,dojazd=?,lat=?,lon=?,epoka_mapy=?,cel_mapy=?,
+        opublikowana=?,adres=?,kod=?,dojazd=?,lat=?,lon=?,epoka_mapy=?,cel_mapy=?,
         inwestor=?,tryb=?,rejestr=?,pozwolenie=?,nadzor=?,finansowanie=?,wartosc=?,pokaz_wartosc=?,slug=? WHERE id=?""",
         (f.get('tytul','').strip() or 'Bez nazwy', f.get('podtytul','').strip(), f.get('material','').strip(),
          f.get('lead','').strip(), f.get('status','w toku'), int(f.get('kolejnosc') or 0),
-         int(f.get('opublikowana') or 0), f.get('adres','').strip(), f.get('dojazd','').strip(),
+         int(f.get('opublikowana') or 0), f.get('adres','').strip(), f.get('kod','').strip(),
+         f.get('dojazd','').strip(),
          licz('lat'), licz('lon'), f.get('epoka_mapy','').strip(), f.get('cel_mapy','').strip(),
          f.get('inwestor','').strip(), f.get('tryb','').strip(), f.get('rejestr','').strip(),
          f.get('pozwolenie','').strip(), f.get('nadzor','').strip(),
@@ -652,6 +654,24 @@ def ustawienia():
         else:
             session['flash'] = 'Hasło musi mieć co najmniej 8 znaków - nie zmieniłem.'
         return redirect('/ustawienia')
+    u = {r['klucz']: r['wartosc'] for r in d.execute('SELECT klucz,wartosc FROM ustawienie')}
+    firma = ('<form method="post" action="/ustawienia/firma">'
+             '<div class="karta"><h2>Siedziba firmy</h2>'
+             '<p class="lead">Ten adres idzie w stopkę, na stronę kontaktową i do danych '
+             'strukturalnych dla Google. Współrzędne nie pokazują się nigdzie wprost - '
+             'mówią wyszukiwarce, gdzie jesteście.</p><div style="margin-top:16px">'
+             + pole('firma_nazwa','Nazwa', u.get('firma_nazwa',''))
+             + '<div class="pola3">'
+             + pole('firma_ulica','Ulica i numer', u.get('firma_ulica',''))
+             + pole('firma_kod','Kod pocztowy', u.get('firma_kod',''))
+             + pole('firma_miasto','Miejscowość', u.get('firma_miasto','')) + '</div>'
+             + geokoder.pole_wyboru(u.get('firma_lat',''), u.get('firma_lon',''),
+                                    'firma_lat', 'firma_lon', 'firma_kod')
+             + '<div class="pola2">'
+             + pole('firma_lat','Szerokość geogr.', u.get('firma_lat',''), pod='uzupełnia się z mapy')
+             + pole('firma_lon','Długość geogr.', u.get('firma_lon',''), pod='uzupełnia się z mapy')
+             + '</div></div><button class="btn">Zapisz adres</button></div></form>')
+
     dz = d.execute('SELECT kiedy,co FROM dziennik ORDER BY id DESC LIMIT 25').fetchall()
     lg = ''.join(f'<tr><td class="cichy" style="white-space:nowrap">{escape(r["kiedy"])}</td>'
                  f'<td>{escape(r["co"])}</td></tr>' for r in dz)
@@ -660,8 +680,24 @@ def ustawienia():
              '<p class="lead">Co najmniej 8 znaków.</p><div style="margin-top:14px;max-width:360px">'
              + pole('nowe','Nowe hasło','',typ='password') + '</div>'
              '<button class="btn">Zmień hasło</button></div></form>'
+             + firma +
              f'<div class="karta"><h2>Co się działo</h2><table style="margin-top:12px"><tbody>{lg or "<tr><td class=cichy>Pusto.</td></tr>"}</tbody></table></div>')
-    return strona('Ustawienia', tresc, '/ustawienia', ile_demo(d)['razem'], session.pop('flash', None), ile_demo(d))
+    return strona('Ustawienia', tresc, '/ustawienia', ile_demo(d)['razem'],
+                  session.pop('flash', None), ile_demo(d),
+                  w_glowie=geokoder.GLOWA + '<style>' + geokoder.CSS + '</style>',
+                  skrypt=geokoder.SKRYPT_ZRODLO + geokoder.SKRYPT)
+
+@app.route('/ustawienia/firma', methods=['POST'])
+@zalogowany
+def ustawienia_firma():
+    d = zaloz()
+    f = request.form
+    for k in ('firma_nazwa','firma_ulica','firma_kod','firma_miasto','firma_lat','firma_lon'):
+        d.execute('INSERT OR REPLACE INTO ustawienie(klucz,wartosc) VALUES(?,?)',
+                  (k, f.get(k,'').strip()))
+    log(d, 'Zmieniono adres siedziby'); d.commit()
+    session['flash'] = 'Adres zapisany. Pamiętaj o przebudowaniu strony.'
+    return redirect('/ustawienia')
 
 # ---------------- generowanie strony ----------------
 @app.route('/generuj', methods=['POST'])

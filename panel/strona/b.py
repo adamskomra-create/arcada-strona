@@ -549,6 +549,48 @@ WERSJA = _os.environ.get('ARCADA_WERSJA') or _dt.datetime.now().strftime('%H:%M 
 
 DOMENA = 'https://arcadaconcept.pl/strona/'
 
+# Adres siedziby. budowa.py podstawia tu slownik z ustawien panelu. Funkcje
+# czytaja FIRMA_Z_BAZY dopiero w chwili wywolania i zawsze z tego modulu, wiec
+# gen.py (ktory robi "from b import *") tez dostanie aktualne dane.
+FIRMA_Z_BAZY = None
+_FIRMA_DOM = {'firma_nazwa': 'Arcada Concept sp. z o.o.', 'firma_ulica': 'ul. Wrzosowa 3',
+              'firma_kod': '62-571', 'firma_miasto': 'Żychlin',
+              'firma_lat': '', 'firma_lon': ''}
+
+def firma(klucz):
+    z = FIRMA_Z_BAZY or {}
+    return (z.get(klucz) or _FIRMA_DOM.get(klucz, '')).strip()
+
+def _kod_miasto():
+    return (firma('firma_kod') + ' ' + firma('firma_miasto')).strip()
+
+def adres_linia():
+    """ul. Wrzosowa 3, 62-571 Żychlin"""
+    return ', '.join(x for x in (firma('firma_ulica'), _kod_miasto()) if x)
+
+def adres_lamany():
+    """ulica i miejscowosc w dwoch wierszach"""
+    return '<br>'.join(x for x in (firma('firma_ulica'), _kod_miasto()) if x)
+
+def adres_schema():
+    a = {"@type": "PostalAddress", "addressCountry": "PL"}
+    for pole, klucz in (("streetAddress", 'firma_ulica'), ("postalCode", 'firma_kod'),
+                        ("addressLocality", 'firma_miasto')):
+        if firma(klucz):
+            a[pole] = firma(klucz)
+    return a
+
+def geo_schema():
+    """Wspolrzedne siedziby dla wyszukiwarek. Brak albo smiec w polu = pomijamy
+    caly blok, zeby nie wyslac Google zera zamiast polozenia."""
+    try:
+        la, lo = float(firma('firma_lat')), float(firma('firma_lon'))
+    except (TypeError, ValueError):
+        return None
+    if not (-90 <= la <= 90 and -180 <= lo <= 180):
+        return None
+    return {"@type": "GeoCoordinates", "latitude": round(la, 6), "longitude": round(lo, 6)}
+
 def _css_procesu():
     """CSS mapy procesu. Import w srodku funkcji, bo proces.py importuje barwy z b.py."""
     try:
@@ -602,7 +644,8 @@ def strona(akt,tytul,opis,zb,tresc,plik=None,dane=''):
      'Pomiar, dokumentacja, pozwolenia i roboty w jednej firmie.</p></div>'
           '<div><div class="m">Kontakt</div><div style="margin-top:4px;display:flex;flex-direction:column;font-size:14.5px">'
      '<a class="inl" href="tel:+48693429479">693 429 479</a><a class="inl" href="mailto:arcada.concept@gmail.com">arcada.concept@gmail.com</a></div></div>'
-     '<div><div class="m">Siedziba</div><div style="margin-top:10px;font-size:14.5px;line-height:1.55">ul. Wrzosowa 3<br>62-571 Żychlin</div></div>'
+     '<div><div class="m">Siedziba</div><div style="margin-top:10px;font-size:14.5px;line-height:1.55">'
+     + adres_lamany() + '</div></div>'
      '</div>'
      '<div class="fdol"><span class="m">Arcada Concept sp. z o.o. · remonty obiektów zabytkowych</span>'
      '<span class="m">NIP 665 305 91 60 · KRS 0001051640 · '

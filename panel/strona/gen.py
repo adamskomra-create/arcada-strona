@@ -496,7 +496,7 @@ które sami podacie w formularzu kontaktowym, w mailu albo w rozmowie telefonicz
 
 <h2 id="administrator">Administrator danych</h2>
 <p>Administratorem danych osobowych jest <strong>Arcada Concept sp. z o.o.</strong>,
-ul. Wrzosowa 3, 62-571 Żychlin, NIP 665 305 91 60, KRS 0001051640.</p>
+{adres_linia()}, NIP 665 305 91 60, KRS 0001051640.</p>
 <p>Kontakt w sprawach dotyczących danych:
 <a class="inl" href="mailto:arcada.concept@gmail.com">arcada.concept@gmail.com</a>,
 telefon <a class="inl" href="tel:+48693429479">+48 693 429 479</a>.</p>
@@ -617,7 +617,7 @@ f'''<section><div class="w"><div class="g2" style="margin-top:0;max-width:980px"
 <div id="kok" hidden tabindex="-1" class="boks"><h2>Wiadomość przygotowana</h2>
 <p class="cicha" style="margin-top:9px">Formularz zacznie wysyłać wiadomości po uruchomieniu skrzynki w domenie. Na razie napiszcie na arcada.concept@gmail.com albo zadzwońcie.</p></div>
 <div class="boks">
-<span class="m">Adres</span><p style="margin-top:6px">Arcada Concept sp. z o.o.<br>ul. Wrzosowa 3, 62-571 Żychlin</p>
+<span class="m">Adres</span><p style="margin-top:6px">{firma("firma_nazwa")}<br>{adres_linia()}</p>
 <span class="m" style="display:block;margin-top:22px">E-mail</span><p style="margin-top:2px"><a class="inl" href="mailto:arcada.concept@gmail.com">arcada.concept@gmail.com</a></p>
 <span class="m" style="display:block;margin-top:14px">Telefon</span><p style="margin-top:2px"><a class="inl" href="tel:+48693429479">+48 693 429 479</a></p>
 <span class="m" style="display:block;margin-top:22px">Odpowiadamy</span><p class="cicha" style="margin-top:6px">W ciągu dwóch dni roboczych.</p>
@@ -654,7 +654,7 @@ f'''<section><div class="w"><div class="g2" style="margin-top:0;max-width:980px"
 </div>
 <aside class="ob-dane">
 <span class="m">Siedziba</span>
-<p style="margin-top:6px;font-size:15.5px;line-height:1.5">Arcada Concept sp. z o.o.<br>ul. Wrzosowa 3<br>62-571 Żychlin</p>
+<p style="margin-top:6px;font-size:15.5px;line-height:1.5">{firma("firma_nazwa")}<br>{adres_lamany()}</p>
 <div style="margin-top:20px;border-top:1px solid #DDE5E0;padding-top:16px">
 <span class="m">Telefony</span>
 <p style="margin-top:6px;font-size:15.5px;line-height:1.6">
@@ -685,15 +685,16 @@ def zbuduj_pliki(out=None):
   n=0
   import json as _json
   FIRMA={"@context":"https://schema.org","@type":"ProfessionalService",
-    "name":"Arcada Concept sp. z o.o.",
+    "name":firma("firma_nazwa"),
     "description":"Remonty i konserwacja obiektów zabytkowych w całej Polsce: pomiar, "
                   "dokumentacja, pozwolenia konserwatorskie, dofinansowania i roboty budowlane.",
     "url":DOMENA,"telephone":"+48693429479","email":"arcada.concept@gmail.com",
-    "address":{"@type":"PostalAddress","streetAddress":"ul. Wrzosowa 3",
-               "postalCode":"62-571","addressLocality":"Żychlin","addressCountry":"PL"},
+    "address":adres_schema(),
     "areaServed":{"@type":"Country","name":"Polska"},
     "knowsAbout":["konserwacja zabytków","remont zabytku","inwentaryzacja architektoniczna",
                   "pozwolenie konserwatorskie","dofinansowanie na zabytki","skanowanie laserowe"]}
+  _geo = geo_schema()
+  if _geo: FIRMA["geo"] = _geo
   for fn,t,d,f in PG:
     zb,tr=f()
     dd=''
@@ -741,10 +742,9 @@ def zbuduj_pliki(out=None):
       kon={"@context":"https://schema.org","@type":"ContactPage",
            "name":"Kontakt - Arcada Concept","url":DOMENA+"kontakt.html",
            "inLanguage":"pl-PL",
-           "mainEntity":{"@type":"Organization","name":"Arcada Concept sp. z o.o.",
+           "mainEntity":{"@type":"Organization","name":firma("firma_nazwa"),
              "url":DOMENA,"email":"arcada.concept@gmail.com",
-             "address":{"@type":"PostalAddress","streetAddress":"ul. Wrzosowa 3",
-                        "postalCode":"62-571","addressLocality":"Żychlin","addressCountry":"PL"},
+             "address":adres_schema(),
              "contactPoint":[{"@type":"ContactPoint","telephone":"+48693429479",
                               "contactType":"obsługa klienta","areaServed":"PL",
                               "availableLanguage":"Polish"},

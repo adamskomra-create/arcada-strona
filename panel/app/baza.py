@@ -118,11 +118,31 @@ def zaloz():
     kol = {r[1] for r in db.execute('PRAGMA table_info(realizacja)')}
     if 'nadzor' not in kol:
         db.execute("ALTER TABLE realizacja ADD COLUMN nadzor TEXT NOT NULL DEFAULT ''")
+    if 'kod' not in kol:
+        db.execute("ALTER TABLE realizacja ADD COLUMN kod TEXT NOT NULL DEFAULT ''")
     _dopelnij_osobe(db)
+    zasiej_firme(db)
     db.commit()
     zasiej_etapy(db)
     zasiej_osoby(db)
     return db
+
+FIRMA_START = {
+    'firma_nazwa':  'Arcada Concept sp. z o.o.',
+    'firma_ulica':  'ul. Wrzosowa 3',
+    'firma_kod':    '62-571',
+    'firma_miasto': 'Żychlin',
+    'firma_lat':    '',
+    'firma_lon':    '',
+}
+
+def zasiej_firme(db):
+    """Adres siedziby. Wpisujemy tylko brakujace klucze - tego, co redaktor
+    zmienil w panelu, nie ruszamy."""
+    ma = {r[0] for r in db.execute('SELECT klucz FROM ustawienie')}
+    for k, w in FIRMA_START.items():
+        if k not in ma:
+            db.execute('INSERT INTO ustawienie(klucz,wartosc) VALUES(?,?)', (k, w))
 
 ETAPY_START = [
  ('Zgłoszenie', 'Opisujecie obiekt', 'Mail albo telefon z kilkoma zdaniami o budynku i o tym, co chcecie zrobić. '

@@ -41,6 +41,14 @@ def _osoby(db):
     except Exception:
         return None
 
+def _firma(db):
+    """Adres siedziby z ustawien. Pusty slownik = gen bierze swoje domyslne."""
+    try:
+        return {r['klucz']: r['wartosc'] for r in
+                db.execute("SELECT klucz,wartosc FROM ustawienie WHERE klucz LIKE 'firma_%'")}
+    except Exception:
+        return {}
+
 def _kopiuj_zdjecia(out):
     """Zdjęcia z panelu lądują w img/ obok tych wbudowanych."""
     cel = os.path.join(out, 'img')
@@ -56,13 +64,16 @@ def _kopiuj_zdjecia(out):
 def _jedno(db, katalog, z_demo):
     if STRONA not in sys.path:
         sys.path.insert(0, STRONA)
-    for m in ('gen', 'b', 'mapa', 'dane', 'proces', 'proces_dyn', 'galeria', 'slider', 'uslugi_w', 'poradnik', 'uklady', 'wybor'):
+    for m in ('gen', 'b', 'mapa', 'dane', 'proces', 'proces_dyn', 'galeria', 'uslugi_w', 'poradnik', 'uklady', 'wybor'):
         sys.modules.pop(m, None)
-    import gen
+    import gen, b
     gen.OBIEKTY_Z_BAZY = _obiekty(db, z_demo)
     et = _etapy(db)
     gen.ETAPY_Z_BAZY = et
     gen.OSOBY_Z_BAZY = _osoby(db)
+    # tylko b: gen robi 'from b import *', wiec funkcje adresu i tak
+    # czytaja FIRMA_Z_BAZY z modulu b
+    b.FIRMA_Z_BAZY = _firma(db)
     try:
         import uslugi_w
         uslugi_w.ETAPY_Z_BAZY = et
