@@ -715,7 +715,29 @@ def generuj():
 
 @app.route('/zdrowie')
 def zdrowie():
-    return {'ok': True}
+    """Healthcheck kontenera, a przy okazji jedyne okno na stan wdrozenia.
+    Log wdrozen lezy na serwerze w /var/log i nikt go stad nie przeczyta, wiec
+    nieudane wdrozenie bylo dotad niewidoczne - dwa razy w jednej sesji strona
+    stala tygodniami, bo nikt nie zauwazyl. Instalator zapisuje tu, co zrobil.
+    Jawne sa tylko skrot commita i liczniki - repozytorium i tak jest publiczne."""
+    o = {'ok': True}
+    try:
+        import json
+        with open('/dane/wdrozenie.json', encoding='utf-8') as f:
+            o['wdrozenie'] = json.load(f)
+    except Exception:
+        o['wdrozenie'] = None
+    try:
+        import glob
+        katalog = os.path.join(os.environ.get('ARCADA_WYNIK', '/wynik'), 'strona')
+        o['stron'] = len(glob.glob(os.path.join(katalog, '*.html')))
+        o['robocze'] = sorted(os.path.basename(x) for w in
+                              ('index-*.html', 'uslugi-*.html', 'uklad-*.html',
+                               'wybor.html', 'podglad.html')
+                              for x in glob.glob(os.path.join(katalog, w)))
+    except Exception as e:
+        o['stron'] = f'blad: {e}'
+    return o
 
 # prywatna lista zadan - osobne logowanie, bez linku z panelu
 from zadania import bp as bp_zadania

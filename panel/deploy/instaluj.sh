@@ -122,6 +122,17 @@ fi
 # PartsHuba, dlatego ten krok jest idempotentny i powtarza sie przy kazdym
 # wdrozeniu. Gdy Caddy nie przyjmie konfiguracji, wracamy do kopii SAMI,
 # zamiast zostawiac polamany plik.
+if grep -qF 'header /strona/img/* Cache-Control' "$SRC"; then
+  # wersja bez "defer" tylko dopisywala sie do naglowka z kontenera - wycinamy ja
+  cp "$SRC" "$SRC.bak-naglowki-stare-$(date +%Y%m%d%H%M%S)"
+  python3 - "$SRC" <<'USUN'
+import re, sys
+t = open(sys.argv[1], encoding='utf-8').read()
+t = re.sub(r'\n\t# arcada-naglowki\n(?:\theader [^\n]*\n)+', '\n', t, count=1)
+open(sys.argv[1], 'w', encoding='utf-8').write(t)
+USUN
+  ok "Usunieto stara wersje naglowkow"
+fi
 if ! grep -q "arcada-naglowki" "$SRC"; then
   KOPIA="$SRC.bak-naglowki-$(date +%Y%m%d%H%M%S)"
   cp "$SRC" "$KOPIA"
@@ -131,8 +142,17 @@ p = sys.argv[1]
 t = open(p, encoding='utf-8').read()
 blok = (
  '\t# arcada-naglowki\n'
- '\theader /strona/img/* Cache-Control "public, max-age=31536000, immutable"\n'
- '\theader /strona/fonts/* Cache-Control "public, max-age=31536000, immutable"\n'
+ '\t# "defer" jest tu konieczne: bez niego Caddy DOPISUJE wartosc do tej,\n'
+ '\t# ktora przychodzi z kontenera arcada, i wychodzi\n'
+ '\t# "public, max-age=31536000, immutable, no-cache" - czyli no-cache wygrywa.\n'
+ '\theader /strona/img/* {\n'
+ '\t\tCache-Control "public, max-age=31536000, immutable"\n'
+ '\t\tdefer\n'
+ '\t}\n'
+ '\theader /strona/fonts/* {\n'
+ '\t\tCache-Control "public, max-age=31536000, immutable"\n'
+ '\t\tdefer\n'
+ '\t}\n'
  '\theader Strict-Transport-Security "max-age=31536000"\n'
  '\theader Content-Security-Policy "frame-ancestors \'self\'; object-src \'none\'; base-uri \'self\'"\n')
 nowy, ile = re.subn(r'(arcadaconcept\.pl \{\n)', lambda m: m.group(1) + blok, t, count=1)
@@ -197,6 +217,23 @@ WDROZ
     ok "Samoczynne wdrozenia juz dzialaja"
   fi
 fi
+
+# ---- meldunek o wdrozeniu -------------------------------------------------
+# Log wdrozen lezy w /var/log i nikt go zdalnie nie przeczyta. Zapisujemy wiec
+# stan do wolumenu panelu, zeby /panel/zdrowie powiedzial, co naprawde wjechalo.
+python3 - "$APP" "$DANE" "${ILE:-?}" <<'MELDUNEK'
+import json, subprocess, sys, datetime
+app, dane, ile = sys.argv[1], sys.argv[2], sys.argv[3]
+try:
+    commit = subprocess.run(['git', '-C', app, 'rev-parse', '--short', 'HEAD'],
+                            capture_output=True, text=True).stdout.strip()
+except Exception:
+    commit = '?'
+with open(dane + '/wdrozenie.json', 'w', encoding='utf-8') as f:
+    json.dump({'commit': commit, 'czas': datetime.datetime.now().astimezone().isoformat(timespec='seconds'),
+               'stron': ile}, f, ensure_ascii=False)
+MELDUNEK
+ok "Meldunek zapisany - stan widac pod /panel/zdrowie"
 
 echo
 echo "Panel:  https://arcadaconcept.pl/panel"
