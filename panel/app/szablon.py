@@ -70,7 +70,7 @@ tr.demo td:first-child{{box-shadow:inset 3px 0 0 {OSTRZ}}}
 @media(max-width:760px){{.pola2,.pola3{{grid-template-columns:1fr}}header.g nav a{{padding:8px}}}}
 """
 
-def strona(tytul, tresc, akt='', demo=0, flash=None, demo_szczegoly=None):
+def strona(tytul, tresc, akt='', demo=0, flash=None, demo_szczegoly=None, w_glowie='', skrypt=''):
     nav=''.join(f'<a href="{h}" class="{"akt" if h==akt else ""}">{n}</a>'
                 for n,h in [('Realizacje','/'),('Proces','/proces'),('Zespół','/zespol'),('Ustawienia','/ustawienia')])
     pasek_demo=''
@@ -93,10 +93,10 @@ def strona(tytul, tresc, akt='', demo=0, flash=None, demo_szczegoly=None):
     return f"""<!doctype html><html lang="pl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>{tytul} · Panel Arcada</title>
-<style>{CSS}</style></head><body>
+<style>{CSS}</style>{w_glowie}</head><body>
 <header class="g"><div class="w">{sygnet()}
 <strong style="font-size:15px;letter-spacing:.02em">Panel Arcada</strong>
 <nav>{nav}<a href="/wyloguj" style="color:{MUT}">Wyloguj</a></nav></div></header>
 <main><div class="w">{pasek_demo}{fl}{tresc}</div></main>
 <div class="stopka"><div class="w">Arcada Concept sp. z o.o. · panel redakcyjny</div></div>
-</body></html>"""
+{skrypt}</body></html>"""

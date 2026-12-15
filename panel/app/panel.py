@@ -8,6 +8,7 @@ import bcrypt
 from PIL import Image, ImageOps
 from baza import zaloz, polacz, log, ile_demo, usun_demo
 from szablon import strona, ZIE, MUT
+import geokoder
 
 ZDJECIA = os.environ.get('ARCADA_ZDJECIA', '/home/claude/panel/dane/zdjecia')
 os.makedirs(ZDJECIA, exist_ok=True)
@@ -212,8 +213,9 @@ def obiekt(rid):
           f'<p class="lead">Mapka i przycisk „Nawiguj” pokazują się tylko, gdy wypełnisz adres.</p><div style="margin-top:16px">'
           + pole('adres','Adres',r['adres'],wiersze=2,pod='Można użyć &lt;br&gt; do łamania wierszy')
           + pole('dojazd','Jak dojechać',r['dojazd'],wiersze=2,pod='Odległości od większych miast, czy można obejrzeć z zewnątrz')
-          + '<div class="pola3">' + pole('lat','Szerokość geogr.',('' if r['lat'] is None else str(r['lat'])),pod='np. 52.17444')
-          + pole('lon','Długość geogr.',('' if r['lon'] is None else str(r['lon'])),pod='np. 18.57')
+          + geokoder.pole_wyboru(r['lat'], r['lon'])
+          + '<div class="pola3">' + pole('lat','Szerokość geogr.',('' if r['lat'] is None else str(r['lat'])),pod='uzupełnia się z mapy')
+          + pole('lon','Długość geogr.',('' if r['lon'] is None else str(r['lon'])),pod='uzupełnia się z mapy')
           + pole('epoka_mapy','Mapa z epoki',r['epoka_mapy'],pod='opis okresu w ramce') + '</div>'
           + pole('cel_mapy','Nazwa do wyszukania w mapach',r['cel_mapy'],
                  pod='Zostaw puste, żeby użyć współrzędnych. Wpisz nazwę, gdy współrzędne są niepewne.')
@@ -265,7 +267,10 @@ def obiekt(rid):
             f'onsubmit="return confirm(\'Usunąć ten obiekt na zawsze?\')">'
             f'<button class="btn zly">Usuń obiekt</button></form></div>')
 
-    return strona(r['tytul'], glowa + f1 + f2 + f3 + usun, '/', ile_demo(d)['razem'], session.pop('flash', None), ile_demo(d))
+    return strona(r['tytul'], glowa + f1 + f2 + f3 + usun, '/', ile_demo(d)['razem'],
+                  session.pop('flash', None), ile_demo(d),
+                  w_glowie=geokoder.GLOWA + '<style>' + geokoder.CSS + '</style>',
+                  skrypt=geokoder.SKRYPT_ZRODLO + geokoder.SKRYPT)
 
 @app.route('/obiekt/<int:rid>/zapisz', methods=['POST'])
 @zalogowany
@@ -436,6 +441,14 @@ def zdjecie_usun(zid):
 @zalogowany
 def plik_zdjecia(nazwa):
     return send_from_directory(ZDJECIA, secure_filename(nazwa))
+
+# Leaflet i jego ikony. Bez @zalogowany: to biblioteka, nie dane - a przeglądarka
+# musi móc pobrać arkusz i obrazki także wtedy, gdy sesja właśnie wygasła.
+STATYKI = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'statyki')
+
+@app.route('/statyki/<path:sciezka>')
+def plik_statyczny(sciezka):
+    return send_from_directory(STATYKI, sciezka, max_age=31536000)
 
 # ---------------- dane demo ----------------
 @app.route('/demo/usun', methods=['POST'])
