@@ -395,8 +395,12 @@ main section.art-sekcja{{padding-top:44px}}
 footer{{background:{ZIEG};color:{KREM};padding:52px 0 44px;position:relative;overflow:hidden}}
 footer .w{{position:relative;z-index:1}}
 footer .m{{color:rgba(242,245,243,.72)}}
-.fgor{{display:flex;flex-wrap:wrap;gap:34px;justify-content:space-between;align-items:flex-start}}
-.fdol{{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;margin-top:40px;padding-top:18px;border-top:1px solid rgba(242,245,243,.2)}}
+.fgor{{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:34px 64px;align-items:start}}
+.fgor-opis{{margin:14px 0 0;max-width:34ch;font-size:14.5px;line-height:1.55;color:rgba(242,245,243,.72)}}
+@media(max-width:820px){{.fgor{{grid-template-columns:1fr 1fr;gap:28px 40px}}.fgor>:first-child{{grid-column:1/-1}}}}
+@media(max-width:520px){{.fgor{{grid-template-columns:1fr}}}}
+.fdol{{display:flex;flex-wrap:wrap;gap:8px 34px;justify-content:space-between;align-items:center;margin-top:40px;padding-top:20px;line-height:1.7;border-top:1px solid rgba(242,245,243,.2)}}
+.fdol a.inl{{min-height:0}}
 footer a.inl{{color:{KREM};min-height:40px}}
 @media(max-width:980px){{
  nav.gl{{display:none}}.burger{{display:inline-flex}}.hin .btn{{display:none}}
@@ -592,17 +596,18 @@ def strona(akt,tytul,opis,zb,tresc,plik=None,dane=''):
      f'<div class="w"><nav id="mn" aria-label="Główne, wersja mobilna">{nav}</nav></div></header>'
      f'{zb}<main id="main">{tresc}</main>'
      f'<footer>{mark("rgba(242,245,243,.08)",6,"position:absolute;left:-120px;bottom:-220px;width:540px;height:auto;pointer-events:none")}'
-     f'<div class="w"><div class="fgor">{logo(32,KREM,"rgba(242,245,243,.72)")}'
-     '<div style="display:flex;flex-wrap:wrap;gap:46px">'
-     '<div><div class="m">Kontakt</div><div style="margin-top:4px;display:flex;flex-direction:column;font-size:14.5px">'
+     f'<div class="w"><div class="fgor">'
+     f'<div>{logo(32,KREM,"rgba(242,245,243,.72)")}'
+     '<p class="fgor-opis">Remonty obiektów zabytkowych w całej Polsce. '
+     'Pomiar, dokumentacja, pozwolenia i roboty w jednej firmie.</p></div>'
+          '<div><div class="m">Kontakt</div><div style="margin-top:4px;display:flex;flex-direction:column;font-size:14.5px">'
      '<a class="inl" href="tel:+48693429479">693 429 479</a><a class="inl" href="mailto:arcada.concept@gmail.com">arcada.concept@gmail.com</a></div></div>'
      '<div><div class="m">Siedziba</div><div style="margin-top:10px;font-size:14.5px;line-height:1.55">ul. Wrzosowa 3<br>62-571 Żychlin</div></div>'
-     '</div></div>'
-     '<div class="fdol"><span class="m">Arcada Concept sp. z o.o. · remonty obiektów zabytkowych · '
-     f'wersja {WERSJA}</span>'
+     '</div>'
+     '<div class="fdol"><span class="m">Arcada Concept sp. z o.o. · remonty obiektów zabytkowych</span>'
      '<span class="m">NIP 665 305 91 60 · KRS 0001051640 · '
      '<a class="inl" href="polityka-prywatnosci.html">Polityka prywatności</a></span>'
-     '</div></div></footer>'
+     f'</div><!-- budowa {WERSJA} --></div></footer>'
      '<div class="nowa-wersja" id="nowaW">Nowa wersja strony - odświeżam\u2026</div>'
      '<button class="pg-start" id="pgStart" type="button" aria-haspopup="dialog">'
      '<svg width="14" height="18" viewBox="0 0 14 18" fill="none" aria-hidden="true">'
