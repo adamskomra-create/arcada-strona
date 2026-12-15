@@ -726,6 +726,12 @@ def zbuduj_pliki(out=None):
             {"@type":"ListItem","position":1,"name":"Start","item":DOMENA+"index.html"},
             {"@type":"ListItem","position":2,"name":"Jak pracujemy","item":DOMENA+"proces.html"}]}
       dd='<script type="application/ld+json">'+_json.dumps(okr,ensure_ascii=False)+'</script>'
+    elif fn=='polityka-prywatnosci.html':
+      okr={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+            {"@type":"ListItem","position":1,"name":"Start","item":DOMENA+"index.html"},
+            {"@type":"ListItem","position":2,"name":"Polityka prywatności",
+             "item":DOMENA+"polityka-prywatnosci.html"}]}
+      dd='<script type="application/ld+json">'+_json.dumps(okr,ensure_ascii=False)+'</script>'
     elif fn=='dofinansowania.html':
       faq={"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
             {"@type":"Question","name":q,
