@@ -37,7 +37,7 @@ def css():
 .mp-panele{{margin-top:8px}}
 .mp-p{{border:1px solid {LIN};border-radius:18px;background:#fff;padding:26px 28px;
  margin-top:14px}}
-.mp-p h4{{font-size:19px;margin:0 0 4px}}
+.mp-p h3{{font-size:19px;margin:0 0 4px}}
 .mp-p .pod{{color:{ZIE};font-size:14.5px;margin:0 0 12px}}
 .mp-p p.o{{margin:0;color:{MUT};max-width:62ch}}
 .mp-p .meta{{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}}
@@ -152,7 +152,7 @@ def mapa(etapy=None, ikona=None):
             skok += f'<button type="button" data-idz="{i+1}">{upor[i+1]["tytul"]} &rarr;</button>'
         pod = f'<p class="pod">{e["podtytul"]}</p>' if e.get('podtytul') else ''
         panele += (f'<div class="mp-p" id="mp-p{i}" role="tabpanel" aria-labelledby="mp-w{i}">'
-                   f'<h4>{e["tytul"]}</h4>{pod}<p class="o">{e.get("opis","")}</p>'
+                   f'<h3>{e["tytul"]}</h3>{pod}<p class="o">{e.get("opis","")}</p>'
                    + (f'<div class="meta">{meta}</div>' if meta else '')
                    + (f'<div class="skok">{skok}</div>' if skok else '')
                    + '</div>')

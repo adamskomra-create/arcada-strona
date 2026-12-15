@@ -182,7 +182,7 @@ def sekcja(obiekt, tytul='Zdjęcia, rysunki i dokumenty', osadzona=True,
           '<button type="button" class="zam" aria-label="Zamknij">&#10005;</button>'
           '<button type="button" class="poprz" aria-label="Poprzednie">&#8592;</button>'
           '<button type="button" class="nast" aria-label="Następne">&#8594;</button>'
-          '<figure><img src="" alt=""><figcaption></figcaption>'
+          '<figure><img alt=""><figcaption></figcaption>'
           '<p class="licz"></p></figure></div>')
 
     wiecej = ('<div class="gal-wiecej" hidden><button type="button">Pokaż wszystkie</button></div>'

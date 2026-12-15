@@ -46,6 +46,7 @@ def mapka_zbiorcza(punkty, szer=560, kol_lad='#E4EAE7', kol_lin='#CBD5CF', kol_p
         while any(abs(ty-u)<15 for u in uzyte): ty-=15
         uzyte.append(ty)
         s+=(f'<a href="{hr}" aria-label="{et}">'
+            f'<circle cx="{px:.1f}" cy="{py:.1f}" r="15" fill="transparent"/>'
             f'<circle cx="{px:.1f}" cy="{py:.1f}" r="11" fill="{kol_pkt}" opacity=".15"/>'
             f'<circle class="pkt" cx="{px:.1f}" cy="{py:.1f}" r="5.4" fill="{kol_pkt}"/>'
             f'<text class="numer" x="{px:.1f}" y="{ty:.1f}" text-anchor="middle" '
