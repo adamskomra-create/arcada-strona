@@ -16,7 +16,19 @@ if [ -d "$APP/.git" ]; then
     PRZED=$(git -C "$APP" rev-parse --short HEAD)
     git -C "$APP" reset --hard origin/main -q
     PO=$(git -C "$APP" rev-parse --short HEAD)
-    if [ "$PRZED" = "$PO" ]; then ok "Kod aktualny: $PO"; else ok "Kod zaktualizowany: $PRZED -> $PO"; fi
+    if [ "$PRZED" = "$PO" ]; then
+      ok "Kod aktualny: $PO"
+    else
+      ok "Kod zaktualizowany: $PRZED -> $PO"
+      # Bash czyta skrypt w miare wykonywania, wiec po pobraniu nowej wersji
+      # tego pliku dalej leciałaby stara. Przeladowujemy sie raz, zeby zawsze
+      # dzialala wersja z wlasnie pobranego commita.
+      if [ "${ARCADA_PRZELADOWANY:-0}" != "1" ] \
+         && ! git -C "$APP" diff --quiet "$PRZED" "$PO" -- panel/deploy/instaluj.sh; then
+        ok "Instalator sie zmienil - przeladowuje nowa wersje"
+        ARCADA_PRZELADOWANY=1 exec bash "$APP/panel/deploy/instaluj.sh" "$@"
+      fi
+    fi
   else
     printf '\033[33m!\033[0m %s\n' "Nie udalo sie pobrac z GitHuba - buduje z tego, co jest na dysku"
   fi
